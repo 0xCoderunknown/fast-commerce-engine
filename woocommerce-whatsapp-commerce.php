@@ -61,6 +61,7 @@ require_once SWAC_PATH . 'core/delivery-zones.php';
 require_once SWAC_PATH . 'core/catalog-lockdown.php';
 require_once SWAC_PATH . 'core/cache-manager.php';
 require_once SWAC_PATH . 'core/search-indexer.php';
+require_once SWAC_PATH . 'core/beacon-log.php';
 
 // 📂 INTEGRATIONS
 require_once SWAC_PATH . 'integrations/ssl-security.php';
@@ -69,6 +70,7 @@ require_once SWAC_PATH . 'integrations/ssl-security.php';
 require_once SWAC_PATH . 'frontend/archive/archive-loop.php';
 require_once SWAC_PATH . 'frontend/components/whatsapp-button.php';
 require_once SWAC_PATH . 'frontend/components/cart-drawer.php';
+require_once SWAC_PATH . 'frontend/components/quick-stock.php';
 require_once SWAC_PATH . 'frontend/single/product-meta.php';
 require_once SWAC_PATH . 'frontend/single/notices.php';
 require_once SWAC_PATH . 'frontend/enqueue.php';
@@ -76,6 +78,7 @@ require_once SWAC_PATH . 'frontend/enqueue.php';
 // 📂 BACKEND UTILITIES
 if (is_admin()) {
     require_once SWAC_PATH . 'backend/admin-tools.php';
+    require_once SWAC_PATH . 'backend/settings-page.php';
     require_once SWAC_PATH . 'backend/product-editor.php';
     require_once SWAC_PATH . 'backend/taxonomy-ui.php';
 }

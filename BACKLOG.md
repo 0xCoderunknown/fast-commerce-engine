@@ -6,27 +6,30 @@
 
 ## 1. Onboarding & Plugin Architecture
 
-### 1.1 WP-Admin Settings Page (No-Code Store Setup)
+### 1.1 WP-Admin Settings Page (No-Code Store Setup) — [COMPLETED]
 - **Goal:** Allow store owners/agencies to configure WhatsApp number, store name, delivery pincode zones, cutoff timers, and feature flags from **WooCommerce → WhatsApp Commerce** in `wp-admin` without editing `features.php` or `core/config.php`.
 - **Notes:** Keep `features.php` / `core/config.php` constants as optional code-level overrides.
+- **Status:** Implemented in `backend/settings-page.php` with `wp_options` integration in `core/config.php`.
 
 ### 1.2 Prune `modules/wholesale/` (Focus 100% on Retail Fast Commerce) — [COMPLETED]
 - **Goal:** Remove `modules/wholesale/` (`distributor-desk.js`, `walled-garden.php`, `retailer-auth.php`) since B2B wholesale distribution is now a dedicated standalone platform.
 - **Benefit:** Reduces plugin surface area and keeps the FOSS plugin cleanly focused on local retail, food, and boutique WhatsApp commerce.
 - **Status:** Pruned entire `modules/wholesale/` directory, wholesale assets, REST endpoints, and test suites.
 
-### 1.3 Optional "Lost WhatsApp Send" Beacon Log
+### 1.3 Optional "Lost WhatsApp Send" Beacon Log — [COMPLETED]
 - **Goal:** Keep checkout 100% stateless and static-cache friendly, while optionally firing a lightweight `navigator.sendBeacon` / REST call on **"Order via WhatsApp"** click to log the cart into a tiny custom table (never heavy `wp_woocommerce_sessions` or `WC_Order`).
 - **Benefit:** Recovers orders if a customer taps checkout but gets interrupted before pressing Send in WhatsApp.
+- **Status:** Implemented in `core/beacon-log.php`, `assets/js/wa_cart.js`, and viewable under **WooCommerce → WhatsApp Commerce → WhatsApp Beacon Logs**.
 
 ### 1.4 Drop Breakdance Builder Support — [COMPLETED]
 - **Goal:** Remove Breakdance-specific compatibility code/workarounds and rely strictly on standard WooCommerce hooks and generic shortcodes.
 - **Benefit:** Eliminates builder lock-in and maintenance overhead across WordPress/WooCommerce updates.
 - **Status:** Removed Breakdance preview query detection and references across core codebase and documentation.
 
-### 1.5 Minimal Mobile "Quick Price & Stock" Frontend (Repurposed)
+### 1.5 Minimal Mobile "Quick Price & Stock" Frontend (Repurposed) — [COMPLETED]
 - **Goal:** Repurpose a lightweight, Shop-Manager-gated frontend page (adapted from the `desk-template.php` pattern) for 5-second mobile `In/Out of Stock` toggles and price edits, while keeping streamlined `wp-admin` (`product-editor.php`) for desktop bulk/new product additions.
 - **Benefit:** Non-technical boutique/bakery owners can update stock and prices from their phone without wrestling with `wp-admin` on a small screen.
+- **Status:** Implemented via `[swac_quick_stock]` shortcode in `frontend/components/quick-stock.php`, `assets/js/quick-stock.js`, and `assets/css/quick-stock.css`.
 
 ---
 

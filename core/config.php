@@ -227,20 +227,57 @@ if (!function_exists('swac_get_config')) {
         $db_disclaimer = get_option('swac_order_disclaimer', null);
         $order_disclaimer = $db_disclaimer !== null ? (string)$db_disclaimer : SWAC_ORDER_DISCLAIMER;
 
+        $db_always_free = get_option('swac_always_free_shipping_postal_codes', null);
+        if ($db_always_free !== null) {
+            if (is_string($db_always_free)) {
+                $always_free_codes = array_values(array_filter(array_map('trim', explode(',', $db_always_free))));
+            } else {
+                $always_free_codes = (array)$db_always_free;
+            }
+        } else {
+            $always_free_codes = (array)(defined('SWAC_ALWAYS_FREE_SHIPPING_POSTAL_CODES') ? SWAC_ALWAYS_FREE_SHIPPING_POSTAL_CODES : []);
+        }
+
+        $db_cutoff_hour = get_option('swac_delivery_cutoff_hour', null);
+        $cutoff_hour = ($db_cutoff_hour !== null && $db_cutoff_hour !== '')
+            ? max(0, min(23, (int)$db_cutoff_hour))
+            : (defined('SWAC_DELIVERY_CUTOFF_HOUR') ? (int)SWAC_DELIVERY_CUTOFF_HOUR : 12);
+
+        $db_delivery_gated = get_option('swac_delivery_gated', null);
+        $delivery_gated = $db_delivery_gated !== null
+            ? (bool)$db_delivery_gated
+            : (defined('SWAC_DELIVERY_GATED') && (bool)SWAC_DELIVERY_GATED);
+
+        $db_max_items = get_option('swac_max_cart_items', null);
+        $max_cart_items = ($db_max_items !== null && (int)$db_max_items > 0)
+            ? min(50, (int)$db_max_items)
+            : (int)SWAC_MAX_CART_ITEMS;
+
+        $db_max_qty = get_option('swac_max_qty_per_item', null);
+        $max_qty_per_item = ($db_max_qty !== null && (int)$db_max_qty > 0)
+            ? (int)$db_max_qty
+            : (int)SWAC_MAX_QTY_PER_ITEM;
+
+        $db_beacon = get_option('swac_enable_beacon_log', null);
+        $beacon_log_enabled = $db_beacon !== null
+            ? (bool)$db_beacon
+            : (defined('SWAC_ENABLE_BEACON_LOG') && (bool)SWAC_ENABLE_BEACON_LOG);
+
         $defaults = [
             'phone_number' => $phone_number,
             'store_name' => $store_name,
             'base_url' => '',
             'free_shipping_at' => $free_shipping_at,
             'shipping_charge' => $shipping_charge,
-            'always_free_shipping_postal_codes' => (array)(defined('SWAC_ALWAYS_FREE_SHIPPING_POSTAL_CODES') ? SWAC_ALWAYS_FREE_SHIPPING_POSTAL_CODES : []),
-            'cutoff_hour' => defined('SWAC_DELIVERY_CUTOFF_HOUR') ? (int)SWAC_DELIVERY_CUTOFF_HOUR : 12,
-            'delivery_gated' => defined('SWAC_DELIVERY_GATED') ? (bool)SWAC_DELIVERY_GATED : false,
+            'always_free_shipping_postal_codes' => $always_free_codes,
+            'cutoff_hour' => $cutoff_hour,
+            'delivery_gated' => $delivery_gated,
             'brand_taxonomy' => defined('SWAC_TAX_BRAND') ? (string)SWAC_TAX_BRAND : 'product_brand',
             'currency_symbol' => $currency_symbol,
             'city_name' => $city_name,
-            'max_cart_items' => (int)SWAC_MAX_CART_ITEMS,
-            'max_qty_per_item' => (int)SWAC_MAX_QTY_PER_ITEM,
+            'max_cart_items' => $max_cart_items,
+            'max_qty_per_item' => $max_qty_per_item,
+            'beacon_log_enabled' => $beacon_log_enabled,
             'order_disclaimer' => $order_disclaimer,
             // Prescription note: pharmacy module concern — set via swac_commerce_config filter when pharmacy module is active.
             'prescription_note_enabled' => false,

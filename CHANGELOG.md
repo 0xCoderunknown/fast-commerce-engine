@@ -44,10 +44,13 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
   - Toggle `SWAC_ENABLE_SITEMAP` to prevent conflicts with external SEO suites.
   - Search engine stealth shield (`SWAC_PRIVATE_CATALOG`) emitting `X-Robots-Tag: noindex, nofollow`, disallowing crawling in `robots.txt`, and returning 404 on `/sitemap.xml` for staging environments.
 - **Backend Utilities & Developer Tooling**:
+  - No-code WP-Admin Settings Page (`WooCommerce → WhatsApp Commerce` via `backend/settings-page.php`) for configuring WhatsApp phone, store name, shipping thresholds, always-free postal codes, cutoff hour, order limits, and beacon logging without editing PHP files.
+  - Optional "Lost WhatsApp Send" Beacon Log (`core/beacon-log.php`) firing a lightweight `navigator.sendBeacon` snapshot on WhatsApp dispatch into a tiny custom table (`wp_swac_beacon_logs`) viewable in `wp-admin`.
+  - Mobile Quick Stock & Price frontend shortcode (`[swac_quick_stock]` via `frontend/components/quick-stock.php`) gated to `manage_woocommerce` users for 1-tap stock toggles and inline price edits.
   - Missing product image audit report shortcode (`[swac_missing_images_finder]`).
   - Select2 taxonomy UI integration using native WooCommerce core handles.
   - Developer feature flag control panel (`features.php`) for fine-grained toggling of cleanups, lockdown groups, and modules.
-  - 0-dependency automated testing suite powered by native Node.js test runner (39 unit tests) and PHP static invariant linter (37 PHP files).
+  - 0-dependency automated testing suite powered by native Node.js test runner (39 unit tests) and PHP static invariant linter (40 PHP files).
 
 ### Changed
 - Standardized baseline requirement to **PHP 8.2+** and **WooCommerce 8.0+** (tested up to 11.2).

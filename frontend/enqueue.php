@@ -119,6 +119,7 @@ add_action('wp_enqueue_scripts', function () {
             'max_qty_per_item' => (int)($cfg['max_qty_per_item'] ?? 10),
             'enable_oos_inquiry' => defined('SWAC_ENABLE_OOS_INQUIRY') ? (bool)SWAC_ENABLE_OOS_INQUIRY : true,
             'enable_repeat_order' => defined('SWAC_ENABLE_REPEAT_ORDER') ? (bool)SWAC_ENABLE_REPEAT_ORDER : true,
+            'beacon_log_enabled' => !empty($cfg['beacon_log_enabled']),
             'loyalty' => $cfg['loyalty'],
             'timezone_offset' => function_exists('wp_timezone') ? (float)((wp_timezone()->getOffset(new DateTime('now', new DateTimeZone('UTC')))) / 3600) : 0.0,
             'cutoff_hour' => (int)($cfg['cutoff_hour'] ?? 12),

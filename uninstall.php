@@ -39,11 +39,23 @@ delete_option('swac_b2b_salesman_pin');
 delete_option('swac_b2b_desk_tokens');
 delete_option('swac_b2b_master_hash');
 
-// 5. Remove store setting overrides.
+// 5. Remove store setting overrides & beacon log state.
 delete_option('swac_store_phone');
 delete_option('swac_store_name');
 delete_option('swac_city_name');
 delete_option('swac_free_shipping_at');
 delete_option('swac_shipping_charge');
 delete_option('swac_order_disclaimer');
+delete_option('swac_always_free_shipping_postal_codes');
+delete_option('swac_delivery_cutoff_hour');
+delete_option('swac_delivery_gated');
+delete_option('swac_max_cart_items');
+delete_option('swac_max_qty_per_item');
+delete_option('swac_enable_beacon_log');
+delete_option('swac_beacon_table_version');
+
+// 6. Drop custom beacon log table if created.
+global $wpdb;
+$beacon_table = $wpdb->prefix . 'swac_beacon_logs';
+$wpdb->query("DROP TABLE IF EXISTS {$beacon_table}");
 

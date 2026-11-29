@@ -288,6 +288,15 @@ define('SWAC_ENABLE_OOS_INQUIRY', true);
  */
 define('SWAC_ENABLE_REPEAT_ORDER', true);
 
+/**
+ * Optional "Lost WhatsApp Send" Beacon Log.
+ *
+ * Fires a lightweight navigator.sendBeacon request when a customer taps
+ * "Order via WhatsApp" to record the cart in a tiny custom table (never wp_woocommerce_sessions).
+ * Can also be toggled directly from the wp-admin Settings page.
+ */
+define('SWAC_ENABLE_BEACON_LOG', false);
+
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // WIRING — translates constants → filters (do not edit below this line)

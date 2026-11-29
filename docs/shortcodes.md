@@ -260,3 +260,16 @@ Dedicated to clinical pharmacy, chemical compositions, and healthcare regulatory
   ```text
   [swac_explore_salts columns="4" hide_empty="false"]
   ```
+
+---
+
+## Module 3: Store Manager Utilities
+
+### `[swac_quick_stock]`
+
+- **Purpose**: Lightweight, mobile-first frontend editor gated to logged-in Store Managers (`manage_woocommerce` capability) for 1-tap `In Stock` / `Out of Stock` toggles and inline regular/sale price updates.
+- **Attributes**: None.
+- **Example**:
+  ```text
+  [swac_quick_stock]
+  ```

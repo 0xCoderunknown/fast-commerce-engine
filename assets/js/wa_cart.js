@@ -531,6 +531,37 @@
             ? serializer.buildWhatsAppOrderUrl(baseUrl, message)
             : `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(message)}`;
         saveLastOrder(cart);
+
+        if (CONFIG.beacon_log_enabled && CONFIG.rest_url) {
+            try {
+                const totals = computeCartTotals(cart, deliveryDetails.pincode);
+                const payload = JSON.stringify({
+                    items: cart.map(item => ({
+                        id: item.id,
+                        name: item.name,
+                        qty: item.qty,
+                        price: item.price
+                    })),
+                    total: totals.grandTotal,
+                    customer: deliveryDetails
+                });
+                const beaconEndpoint = String(CONFIG.rest_url).replace(/\/?$/, '/') + 'swac/v1/beacon-log';
+                if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+                    const blob = new Blob([payload], { type: 'application/json' });
+                    navigator.sendBeacon(beaconEndpoint, blob);
+                } else if (typeof fetch === 'function') {
+                    fetch(beaconEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payload,
+                        keepalive: true
+                    }).catch(() => {});
+                }
+            } catch (err) {
+                // Non-blocking telemetry
+            }
+        }
+
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 
