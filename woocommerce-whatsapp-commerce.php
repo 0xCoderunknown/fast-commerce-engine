@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Stateless WhatsApp Commerce for WooCommerce
  * Description: Zero-session catalog lockdown and client-side WhatsApp commerce engine for WooCommerce. Serving dynamic catalogs from full-page static cache.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: 0xCoderunknown
  * License: GPL-2.0-or-later
  * Text Domain: woocommerce-whatsapp-commerce
@@ -55,6 +55,7 @@ add_action('init', function () {
 
 // 📂 CORE SUBSYSTEM
 require_once SWAC_PATH . 'core/helpers.php';
+require_once SWAC_PATH . 'core/icon-engine.php';
 require_once SWAC_PATH . 'core/pricing-engine.php';
 require_once SWAC_PATH . 'core/delivery-cutoff.php';
 require_once SWAC_PATH . 'core/delivery-zones.php';
@@ -65,12 +66,14 @@ require_once SWAC_PATH . 'core/beacon-log.php';
 
 // 📂 INTEGRATIONS
 require_once SWAC_PATH . 'integrations/ssl-security.php';
+require_once SWAC_PATH . 'integrations/wp-all-import.php';
 
 // 📂 FRONTEND COMPONENTS
 require_once SWAC_PATH . 'frontend/archive/archive-loop.php';
 require_once SWAC_PATH . 'frontend/components/whatsapp-button.php';
 require_once SWAC_PATH . 'frontend/components/cart-drawer.php';
 require_once SWAC_PATH . 'frontend/components/quick-stock.php';
+require_once SWAC_PATH . 'frontend/components/request-item.php';
 require_once SWAC_PATH . 'frontend/single/product-meta.php';
 require_once SWAC_PATH . 'frontend/single/notices.php';
 require_once SWAC_PATH . 'frontend/enqueue.php';

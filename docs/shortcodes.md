@@ -273,3 +273,16 @@ Dedicated to clinical pharmacy, chemical compositions, and healthcare regulatory
   ```text
   [swac_quick_stock]
   ```
+
+### `[swac_request_item]`
+
+- **Purpose**: Zero-DB client-side unlisted item / medicine request form that pre-fills `?item=` or `?med=`, validates phone & delivery postal code, and sends a structured WhatsApp sourcing inquiry.
+- **Attributes**:
+  - `title` (string): Form header title. Default: `'Request an Unlisted Item'`.
+  - `subtitle` (string): Form description text.
+  - `item_label` (string): Label for the items textarea. Default: `'Item Name & Details'`.
+  - `placeholder` (string): Placeholder for the items textarea.
+- **Example**:
+  ```text
+  [swac_request_item title="Request an Unlisted Medicine"]
+  ```

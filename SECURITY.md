@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |:--------|:----------|
-| 1.0.x   | ✅ Yes     |
-| < 1.0.0 | ❌ No      |
+| 1.1.x   | ✅ Yes     |
+| 1.0.x   | ❌ No      |
 
 ## Reporting a Vulnerability
 
@@ -39,8 +39,9 @@ This plugin is a frontend-heavy, zero-session WooCommerce extension. Key areas o
 - Input sanitization and output escaping in PHP templates
 - `localStorage` cart data handling in client scripts
 - WhatsApp URL construction and customer-entered data encoding
-- Capability checks on admin-only shortcodes and tools
-- `$wpdb` query safety in the sitemap generator and uninstall routine
+- Capability checks (`manage_woocommerce`) and WP REST nonce verification on admin tools, settings, and `[swac_quick_stock]`
+- Rate limiting and input sanitization on `POST /wp-json/swac/v1/beacon-log`
+- `$wpdb` query safety in the sitemap generator, beacon log, and uninstall routine
 
 ## Out of Scope
 

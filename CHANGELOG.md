@@ -9,6 +9,36 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 
 ---
 
+## [1.1.0] — 30-11-2026
+
+### Added
+- **WP-Admin No-Code Settings Page (`backend/settings-page.php`)**:
+  - Added **WooCommerce → WhatsApp Commerce** settings UI (`manage_woocommerce`) for configuring WhatsApp phone, store name, city/service area, order disclaimer, shipping thresholds, always-free postal codes, cutoff hour, gated delivery mode, cart limits, and beacon logging without editing PHP files.
+  - Updated `swac_get_config()` in `core/config.php` to read saved `wp_options` overrides with PHP constants as fallbacks.
+  - Added a **Tools & Shortcodes** tab with a 1-click **Rebuild Search Index Now** action.
+- **Optional "Lost WhatsApp Send" Beacon Log (`core/beacon-log.php`)**:
+  - Added `SWAC_ENABLE_BEACON_LOG` (default `false`) and `POST /wp-json/swac/v1/beacon-log` (IP rate-limited) firing a lightweight `navigator.sendBeacon` snapshot on WhatsApp dispatch into a custom table (`wp_swac_beacon_logs`).
+  - Added a **WhatsApp Beacon Logs** viewer & clear action in `wp-admin`, and full table/option cleanup in `uninstall.php`.
+- **Mobile Quick Stock & Price Frontend (`[swac_quick_stock]`)**:
+  - Added Shop-Manager-gated (`manage_woocommerce`) mobile frontend editor (`frontend/components/quick-stock.php`, `assets/js/quick-stock.js`, `assets/css/quick-stock.css`) with instant search, pagination, 1-tap `In Stock` / `Out of Stock` toggles, inline price updates, and cache purging.
+- **Unlisted Item Request Form (`[swac_request_item]`)**:
+  - Ported zero-DB client-side request form (`frontend/components/request-item.php`, `assets/js/request-form.js`, `assets/css/request-form.css`) supporting `?item=`/`?med=` prefill, postal code zone validation, and structured WhatsApp dispatch.
+- **SVG Icon Engine & Integrations**:
+  - Added server-side Lucide inline SVG icon helper (`core/icon-engine.php`: `swac_icon()`, `swac_get_icon_nodes()`).
+  - Added WP All Import leaf-category pruner (`integrations/wp-all-import.php`) keeping only the most specific `product_cat` terms during batch CSV imports.
+  - Added 0-dependency production ZIP packager (`scripts/package-plugin.js` via `npm run build`).
+
+### Changed
+- Compacted `AGENTS.md` for token efficiency and added an explicit `Never git push` rule.
+- Refactored `README.md`, `BACKLOG.md`, `docs/architecture.md`, `docs/shortcodes.md`, `CONTRIBUTING.md`, and `SECURITY.md` to enforce single-source-of-truth documentation and remove completed backlog items.
+- Updated automated PHP verification coverage to 43 PHP files (excluding `build/`).
+
+### Removed
+- **Wholesale & B2B Distribution Module**: Dropped `modules/wholesale/` entirely (`[swac_distributor_portal]`, PTR rates, schemes shorthand, 3-tier desk access control, retailer PIN auth, camera upload, CSV sync, and walled garden mode) in favor of pure retail fast commerce.
+- **Breakdance Builder Compatibility Checks**: Dropped proprietary Breakdance preview parameter detection; page builder canvas detection now uses standard WordPress preview hooks.
+
+---
+
 ## [1.0.0] — 21-11-2026
 
 ### Added
@@ -44,16 +74,13 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
   - Toggle `SWAC_ENABLE_SITEMAP` to prevent conflicts with external SEO suites.
   - Search engine stealth shield (`SWAC_PRIVATE_CATALOG`) emitting `X-Robots-Tag: noindex, nofollow`, disallowing crawling in `robots.txt`, and returning 404 on `/sitemap.xml` for staging environments.
 - **Backend Utilities & Developer Tooling**:
-  - No-code WP-Admin Settings Page (`WooCommerce → WhatsApp Commerce` via `backend/settings-page.php`) for configuring WhatsApp phone, store name, shipping thresholds, always-free postal codes, cutoff hour, order limits, and beacon logging without editing PHP files.
-  - Optional "Lost WhatsApp Send" Beacon Log (`core/beacon-log.php`) firing a lightweight `navigator.sendBeacon` snapshot on WhatsApp dispatch into a tiny custom table (`wp_swac_beacon_logs`) viewable in `wp-admin`.
-  - Mobile Quick Stock & Price frontend shortcode (`[swac_quick_stock]` via `frontend/components/quick-stock.php`) gated to `manage_woocommerce` users for 1-tap stock toggles and inline price edits.
   - Missing product image audit report shortcode (`[swac_missing_images_finder]`).
   - Select2 taxonomy UI integration using native WooCommerce core handles.
   - Developer feature flag control panel (`features.php`) for fine-grained toggling of cleanups, lockdown groups, and modules.
-  - 0-dependency automated testing suite powered by native Node.js test runner (39 unit tests) and PHP static invariant linter (40 PHP files).
+  - 0-dependency automated testing suite powered by native Node.js test runner (39 unit tests) and PHP static invariant linter.
 
 ### Changed
-- Standardized baseline requirement to **PHP 8.2+** and **WooCommerce 8.0+** (tested up to 11.2).
+- Standardized baseline requirement to **PHP 8.2+** and **WooCommerce 8.0+** (tested up to 11.1).
 - Declared full compatibility with WooCommerce High-Performance Order Storage (HPOS / `custom_order_tables`) and Cart/Checkout Blocks (`cart_checkout_blocks`).
 - Standardized text domain and function namespacing across the entire codebase to `woocommerce-whatsapp-commerce` and `swac_*`.
 - Decoupled client frontend engine into high-performance, zero-dependency ES modules: `delivery-engine.js`, `cart-math.js`, `order-serializer.js`, `drawer-ui.js`, `instant-search.js`, and `wa_cart.js`.
@@ -63,8 +90,6 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 - Hardened single product shortcodes (`[swac_price_block]`, `[swac_action_row]`, `[swac_button]`, `[swac_delivery_notice]`) for robust rendering across visual page builders (Elementor, Bricks, Divi).
 
 ### Removed
-- **Wholesale & B2B Distribution Module**: Dropped `modules/wholesale/` entirely (`[swac_distributor_portal]`, PTR rates, schemes shorthand, 3-tier desk access control, retailer PIN auth, camera upload, CSV sync, and walled garden mode) in favor of pure retail fast commerce.
-- **Breakdance Builder Compatibility Checks**: Dropped proprietary Breakdance preview parameter detection; page builder canvas detection now uses standard WordPress preview hooks.
 - **WooCommerce Guest Sessions & Cookies**: Completely eliminated `WC_Session` writes, `wp_woocommerce_sessions` database queries, and guest tracking cookies.
 - **Background Cron Wakeups**: Unregistered obsolete WooCommerce session garbage collection cron jobs.
 - **Cart Fragments Polling**: Blocked native WooCommerce cart fragments script (`wc-cart-fragments`) and AJAX polling (`?wc-ajax=get_refreshed_fragments`).

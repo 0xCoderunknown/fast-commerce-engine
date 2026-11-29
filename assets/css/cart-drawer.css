@@ -402,8 +402,7 @@
     gap: 8px;
 }
 
-.swac-clear-cancel-btn,
-.swac-clear-proceed-btn {
+.swac-clear-cancel-btn, .swac-clear-proceed-btn {
     flex: 1;
     padding: 8px 10px;
     font-size: 12px;
@@ -497,11 +496,6 @@
 }
 
 /* STATE 4: admin disabled notice */
-.swac-loyalty-card--admin-disabled {
-    background: #fffbeb;
-    border-color: #d97706;
-    border-style: dashed;
-}
 
 .swac-loyalty-card--admin-disabled .swac-loyalty-heading {
     color: #b45309;
@@ -513,15 +507,6 @@
 .swac-loyalty-card--admin-disabled .swac-loyalty-body {
     color: #92400e;
     font-size: 12px;
-}
-
-.swac-loyalty-card--admin-disabled code {
-    background: #fef3c7;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 11px;
-    color: #78350f;
 }
 
 .swac-loyalty-heading {
@@ -596,66 +581,12 @@
     color: #374151;
 }
 
-.swac-totals-save {
-    color: #15803d;
-    font-weight: 600;
-}
-
-.swac-totals-loyalty {
-    color: #166534;
-    font-size: 0.8rem;
-    font-style: italic;
-}
-
-.swac-totals-loyalty .swac-loyalty-gift-icon {
-    font-style: normal;
-    display: inline-block;
-    margin-right: 5px;
-}
-
-.swac-totals-payable {
-    font-size: 0.925rem;
-    font-weight: 700;
-    color: #111;
-    border-top: 1px dashed #d1d5db;
-    padding-top: 6px;
-    margin-top: 2px;
-}
-
 .swac-totals-free {
     color: #15803d;
     font-weight: 700;
 }
 
 /* ─── Drawer Delivery Info: Area Badge + Dynamic Cutoff ──────────────────── */
-.swac-drawer-delivery-info {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    background: #fbfbf9;
-    border: 1px solid #edebe4;
-    border-radius: 8px;
-    padding: 8px 12px;
-    margin-top: 8px;
-    box-sizing: border-box;
-}
-
-.swac-drawer-area-badge {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: #64748b;
-    line-height: 1.4;
-}
-
-.swac-drawer-delivery-cutoff {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #2e3c38;
-    line-height: 1.4;
-}
 
 .swac-drawer-delivery-cutoff .swac-drawer-cutoff-text {
     color: #2e3c38;
@@ -703,46 +634,10 @@
     letter-spacing: 0.3px;
 }
 
-.swac-address-edit-btn {
-    background: none;
-    border: none;
-    color: #0284c7;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 4px;
-    transition: background 0.15s, color 0.15s;
-}
-
-.swac-address-edit-btn:hover {
-    background: #e0f2fe;
-    color: #0369a1;
-    text-decoration: underline;
-}
-
 .swac-address-card-body {
     display: flex;
     flex-direction: column;
     gap: 2px;
-}
-
-.swac-address-card-name {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #0f172a;
-}
-
-.swac-address-card-text {
-    font-size: 12.5px;
-    color: #334155;
-    line-height: 1.4;
-}
-
-.swac-address-card-sub {
-    font-size: 11.5px;
-    color: #64748b;
-    font-weight: 500;
 }
 
 /* Collapsible / Edit Form */
@@ -756,101 +651,6 @@
     gap: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     animation: swacClearFadeIn 0.2s ease-out;
-}
-
-.swac-address-form-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    border-bottom: 1px solid #f1f5f9;
-    padding-bottom: 8px;
-}
-
-.swac-address-form-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: #1e293b;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.swac-address-cancel-btn,
-.swac-address-collapse-btn {
-    background: none;
-    border: none;
-    color: #64748b;
-    font-size: 12px;
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 4px;
-    transition: background 0.15s, color 0.15s;
-}
-
-.swac-address-cancel-btn:hover,
-.swac-address-collapse-btn:hover {
-    color: #0f172a;
-    background: #f1f5f9;
-}
-
-.swac-form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.swac-form-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: #475569;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-}
-
-.swac-form-req {
-    color: #ef4444;
-    font-weight: 700;
-}
-
-.swac-form-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px 10px;
-    font-size: 13px;
-    color: #1e293b;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
-    font-family: inherit;
-}
-
-.swac-form-input::placeholder {
-    color: #94a3b8;
-    font-size: 12px;
-}
-
-.swac-form-input:focus {
-    background: #fff;
-    border-color: #25D366;
-    box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.15);
-}
-
-.swac-form-input.swac-input-error {
-    border-color: #ef4444 !important;
-    background: #fff8f8 !important;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
-    animation: swacInputShake 0.3s ease-in-out;
-}
-
-.swac-form-error-msg {
-    font-size: 11px;
-    color: #ef4444;
-    font-weight: 500;
-    line-height: 1.2;
 }
 
 /* ─── Pincode Serviceability Status Badges ──────────────────────────────── */
@@ -885,24 +685,6 @@
     border: 1px solid #fecaca;
 }
 
-.swac-form-checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: #334155;
-    cursor: pointer;
-    user-select: none;
-    margin-top: 2px;
-}
-
-.swac-form-checkbox-label input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
-    accent-color: #25D366;
-    cursor: pointer;
-}
-
 @keyframes swacInputShake {
     0%, 100% {
         transform: translateX(0);
@@ -916,75 +698,8 @@
 }
 
 /* ─── Address Form Action Buttons & Save Workflow ────────────────────────── */
-.swac-address-form-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 6px;
-    padding-top: 8px;
-    border-top: 1px solid #f1f5f9;
-}
-
-.swac-btn-save-address {
-    background: #0f172a;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    min-height: 40px;
-    padding: 0 16px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.15s, transform 0.1s, box-shadow 0.15s;
-    font-family: inherit;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.swac-btn-save-address:hover {
-    background: #1e293b;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.swac-btn-save-address:active {
-    transform: scale(0.98);
-}
-
-.swac-btn-cancel-address {
-    background: none;
-    border: none;
-    color: #64748b;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    padding: 8px 12px;
-    border-radius: 6px;
-    transition: color 0.15s, background-color 0.15s;
-    font-family: inherit;
-}
-
-.swac-btn-cancel-address:hover {
-    color: #0f172a;
-    background: #f1f5f9;
-}
 
 /* Inline '✓ Saved' Micro-badge */
-.swac-address-saved-pill {
-    display: inline-flex;
-    align-items: center;
-    background: #dcfce7;
-    color: #15803d;
-    font-size: 10.5px;
-    font-weight: 700;
-    padding: 1.5px 7px;
-    border-radius: 12px;
-    margin-left: 6px;
-    letter-spacing: normal;
-    text-transform: none;
-    animation: swacSavedBadgeFade 2.5s ease-out forwards;
-}
 
 @keyframes swacSavedBadgeFade {
     0% {
@@ -1005,40 +720,6 @@
 }
 
 /* Add Delivery Address Collapsed Button */
-.swac-address-add-prompt {
-    margin-top: 2px;
-}
-
-.swac-address-add-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 14px;
-    background: #f8fafc;
-    border: 1.5px dashed #cbd5e1;
-    border-radius: 8px;
-    color: #0f766e;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.swac-address-add-btn:hover {
-    background: #f0fdfa;
-    border-color: #0d9488;
-    color: #0f766e;
-}
-
-.swac-address-add-icon {
-    font-size: 14px;
-}
-
-.swac-address-add-text {
-    font-size: 12.5px;
-}
 
 /* ─── Cart Alert / Toast Notification ────────────────────────────────────── */
 .swac-toast {
@@ -1069,8 +750,7 @@
     transform: translateX(-50%) translateY(0);
 }
 
-.swac-qty-btn:disabled,
-.swac-qty-btn.swac-qty-btn--disabled {
+.swac-qty-btn:disabled, .swac-qty-btn.swac-qty-btn--disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }

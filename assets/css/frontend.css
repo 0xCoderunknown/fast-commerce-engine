@@ -98,7 +98,6 @@
 /* =========================================
    2. WHATSAPP ACTION BUTTONS ([swac_button])
    ========================================= */
-.swac-button,
 .swac-btn {
     display: inline-flex;
     align-items: center;
@@ -119,7 +118,6 @@
     vertical-align: middle;
 }
 
-.swac-button:hover,
 .swac-btn:hover {
     background-color: var(--wa-brand-darker);
     border-color: var(--wa-brand-darker);
@@ -129,13 +127,11 @@
     text-decoration: none;
 }
 
-.swac-button:focus-visible,
 .swac-btn:focus-visible {
     outline: 2px solid var(--wa-brand);
     outline-offset: 2px;
 }
 
-.swac-button:active,
 .swac-btn:active {
     background-color: var(--wa-brand-darker);
     border-color: var(--wa-brand-darker);
@@ -143,14 +139,12 @@
     box-shadow: 0 2px 4px rgba(7, 94, 84, 0.25);
 }
 
-.swac-button--fullwidth,
 .swac-btn--fullwidth {
     display: flex;
     width: 100%;
     box-sizing: border-box;
 }
 
-.swac-button svg,
 .swac-btn svg {
     width: 20px;
     height: 20px;
@@ -161,8 +155,7 @@
 /* =========================================
    3. PRICING BLOCK (SHARED & SINGLE HIERARCHY)
    ========================================= */
-.swac-price-block,
-.swac-price-container {
+.swac-price-block {
     display: flex;
     align-items: baseline;
     gap: 8px;
@@ -170,17 +163,13 @@
     margin-bottom: 8px;
 }
 
-.swac-price-current,
-.swac-price-now,
-.swac-price-current .woocommerce-Price-amount,
-.swac-price-now .woocommerce-Price-amount {
+.swac-price-current, .swac-price-current .woocommerce-Price-amount {
     font-weight: 700;
     color: var(--wa-ink);
     line-height: 1.2;
 }
 
-.swac-price-mrp-wrap,
-.swac-price-mrp {
+.swac-price-mrp-wrap, .swac-price-mrp {
     font-size: 0.9em;
     font-weight: 500;
     color: var(--wa-ink-muted);
@@ -194,8 +183,7 @@
     margin-right: 4px;
 }
 
-.swac-price-regular,
-.swac-price-mrp-strike {
+.swac-price-regular {
     display: inline;
     text-decoration: line-through;
     color: var(--wa-ink-muted);
@@ -203,9 +191,7 @@
     font-weight: 500;
 }
 
-.swac-price-regular .woocommerce-Price-amount,
-.swac-price-regular .woocommerce-Price-currencySymbol,
-.swac-price-regular bdi {
+.swac-price-regular .woocommerce-Price-amount, .swac-price-regular .woocommerce-Price-currencySymbol, .swac-price-regular bdi {
     font-size: 1em;
     font-weight: 500;
     color: var(--wa-ink-muted);
@@ -213,8 +199,7 @@
     text-decoration-color: var(--wa-ink-muted);
 }
 
-.swac-discount-badge,
-.swac-price-off {
+.swac-discount-badge {
     font-size: 11px;
     font-weight: 700;
     color: var(--wa-save);
@@ -227,8 +212,7 @@
 }
 
 /* 🛍️ Archive Grid Cards (Compact) */
-:is(.swac-card, .related.products, ul.products li.product, .woocommerce ul.products li.product, .products .product) :is(.swac-price-block, .swac-price-container),
-.swac-card-price-container {
+:is(.swac-card, .related.products, ul.products li.product, .woocommerce ul.products li.product, .products .product) :is(.swac-price-block, .swac-price-container) {
     display: flex !important;
     align-items: baseline;
     gap: 6px;
@@ -345,9 +329,7 @@
     background: #fff;
 }
 
-.swac-qty-btn,
-.swac-qty-minus,
-.swac-qty-plus {
+.swac-qty-btn, .swac-qty-minus, .swac-qty-plus {
     background: #f8fafc;
     border: none;
     width: 40px;
@@ -362,9 +344,7 @@
     transition: background 0.15s ease;
 }
 
-.swac-qty-btn:hover,
-.swac-qty-minus:hover,
-.swac-qty-plus:hover {
+.swac-qty-btn:hover, .swac-qty-minus:hover, .swac-qty-plus:hover {
     background: #e2e8f0;
 }
 
@@ -380,8 +360,7 @@
     -moz-appearance: textfield;
 }
 
-.swac-qty-input::-webkit-outer-spin-button,
-.swac-qty-input::-webkit-inner-spin-button {
+.swac-qty-input::-webkit-outer-spin-button, .swac-qty-input::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
@@ -468,8 +447,7 @@
     width: 100%;
 }
 
-p.stock.out-of-stock,
-div.stock.out-of-stock {
+p.stock.out-of-stock, div.stock.out-of-stock {
     display: inline-block;
     background-color: #f8fafc;
     color: #475569;
@@ -523,27 +501,3 @@ div.stock.out-of-stock {
 /* =========================================
    7. LAYOUT UTILITIES
    ========================================= */
-.swac-two-col-layout {
-    display: flex;
-    gap: 40px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.swac-col-left {
-    flex: 2;
-    min-width: 300px;
-}
-
-.swac-col-right {
-    flex: 1;
-    min-width: 280px;
-}
-
-.swac-single-col-margin--spaced {
-    margin-top: 30px;
-}
-
-.swac-shortcode-wrapper:empty {
-    display: none;
-}

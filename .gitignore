@@ -19,6 +19,7 @@ Thumbs.db
 
 # Build & Dependency Artifacts
 node_modules/
+build/
 vendor/
 composer.phar
 

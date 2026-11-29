@@ -21,7 +21,7 @@ Before creating or proposing changes, consult the authoritative documentation so
 |:---|:---|
 | **[docs/architecture.md](docs/architecture.md)** | Technical deep-dive on zero-session caching, client-side reconciliation, and instant catalog search. |
 | **[docs/shortcodes.md](docs/shortcodes.md)** | Definitive shortcode dictionary, attributes, defaults, and usage examples. |
-| **[AGENTS.md](AGENTS.md)** | Complete operational manual, state schemas, REST API matrix, and maintainer invariants. |
+| **[AGENTS.md](AGENTS.md)** | Architectural invariants, subsystem map, and state keys for AI agents and maintainers. |
 | **[CHANGELOG.md](CHANGELOG.md)** | Release notes following Keep a Changelog in `DD-MM-YYYY` format. |
 
 ---

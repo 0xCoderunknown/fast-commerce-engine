@@ -14,7 +14,7 @@ const TEXT_DOMAIN = 'woocommerce-whatsapp-commerce';
 function getAllPhpFiles(dir, fileList = []) {
     const entries = fs.readdirSync(dir, {withFileTypes: true});
     for (const entry of entries) {
-        if (entry.name.startsWith('.') || entry.name === 'node_modules') {
+        if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'build') {
             continue;
         }
         const fullPath = path.join(dir, entry.name);

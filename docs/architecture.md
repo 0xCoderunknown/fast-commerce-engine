@@ -179,13 +179,13 @@ For testing stores, staging sites, or private retail catalogs requiring complete
 
 Standard WordPress search executes expensive MySQL `LIKE '%...%'` queries across `wp_posts` and `wp_postmeta`, bypassing full-page cache and bogging down catalog browsing.
 
-### 8.1. Single-Query Atomic Index Compiler (`core/search-indexer.php`)
+### 7.1. Single-Query Atomic Index Compiler (`core/search-indexer.php`)
 
 1. Triggered on product saves, deletions, or bulk imports via debounced shutdown transient.
 2. Compiles product titles, permalinks, prices, MRPs, brand names, categories, salt composition, and stock status into a compact, compressed static JSON file on disk: `wp-content/uploads/swac-search-index.json`.
 3. Emits atomic writes via temporary files and updates `swac_search_index_version` in options.
 
-### 8.2. Client-Side Predictive Fuzzy Engine (`assets/js/instant-search.js`)
+### 7.2. Client-Side Predictive Fuzzy Engine (`assets/js/instant-search.js`)
 
 1. Lazily fetches `swac-search-index.json` only when the user focuses on any search input (`input[type="search"]`, `input[name="s"]`).
 2. Operates 100% in browser memory with sub-10ms query execution across thousands of items.

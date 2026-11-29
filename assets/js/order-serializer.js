@@ -10,7 +10,7 @@
     'use strict';
 
     /**
-     * Strips CR/LF from customer/retailer fields to prevent message splitting or header injection.
+     * Strips CR/LF from customer fields to prevent message splitting or header injection.
      *
      * @param {string|null} val
      * @returns {string}
@@ -46,7 +46,7 @@
      * Compiles an itemized WhatsApp order message.
      *
      * @param {Array} cart Cart items array.
-     * @param {Object} details Customer delivery details or B2B retailer route.
+     * @param {Object} details Customer delivery details.
      * @param {Object} [deps] Runtime dependency overrides (config, totals, formatters).
      * @returns {string}
      */
