@@ -1,7 +1,7 @@
 # Stateless WhatsApp Commerce: Architecture Deep Dive
 
 This document is the **definitive architectural source of truth** for **Stateless WhatsApp Commerce for WooCommerce**.
-It details the internal design, caching mechanics, client-side state machine, and B2B wholesale extensions that enable
+It details the internal design, caching mechanics, and client-side state machine that enable
 the plugin to operate as a high-speed, zero-session catalog.
 
 ---
@@ -44,7 +44,7 @@ and halted with an HTTP 403 JSON response (`{"status":"disabled"}`).
 
 Frontend requests to WooCommerce cart (`/cart/`), checkout (`/checkout/`), and my-account (`/my-account/`) pages are
 intercepted via `template_redirect` and safely redirected (HTTP 302) to the homepage (`home_url('/')`) for all visitors,
-preventing dual-cart confusion while keeping visual builder preview modes (`elementor-preview`, `breakdance`,
+preventing dual-cart confusion while keeping visual builder preview modes (`elementor-preview`,
 Customizer) unhindered. Additionally, requests to `admin.php?page=wc-admin` (such as onboarding product creation tasks)
 automatically intercept `admin_page_access_denied` and redirect to the classic product editor.
 
@@ -164,81 +164,9 @@ Calculates dispatch estimates using WordPress `wp_timezone()` (Asia/Kolkata defa
 
 ---
 
-## 6. Wholesale B2B Schemes & Zero-Cost Gating Architecture
+## 6. Private Stealth Catalog & Search Engine Shield (`SWAC_PRIVATE_CATALOG = true`)
 
-When `SWAC_MODULE_WHOLESALE` is active (`modules/wholesale/`), the catalog serves high-volume B2B trade between
-stockists and retail stores while adhering to the core zero-session philosophy:
-
-### 6.1. Dual-State Gated View Without Cache Busting
-
-Unlike traditional B2B plugins that rely on server-side `is_user_logged_in()` checks (which force private caching or
-cache-bypass headers), Stateless WhatsApp Commerce renders both states in static HTML:
-
-- `.swac-b2b-locked-view` / `.swac-b2b-locked-action`: Default state seen by public visitors and search engine bots.
-  Rates, schemes, and margin calculations are masked behind a `[ 🔒 Retailer PIN to View Rate ]` trigger.
-- `.swac-b2b-unlocked-view` / `.swac-b2b-unlocked-action`: Unlocked state containing PTR rates, MRP comparison,
-  calculated margin percentages, promotional scheme badges, carton packing guide (`1 Carton = X pcs`), and inline
-  quantity controls.
-
-When an approved retailer authenticates:
-
-1. Credentials are verified against the approved retailer registry via `POST /wp-json/swac/v1/retailer-login`.
-2. On 200 OK, the retailer's authenticated profile is persisted in `localStorage['swac_b2b_retailer']`.
-3. Client-side JavaScript adds `.swac-retailer-auth` to `document.documentElement` and `document.body` within 1
-   millisecond, unveiling wholesale pricing without requiring PHP execution or page reloads.
-
-### 6.2. WhatsApp Trade Order Serialization
-
-Wholesale orders serialize both piece counts and whole carton packing conversions:
-
-```text
-1. *Premium Detergent Bar 250g* — Qty: 144 (1 Carton)
-   Scheme: 12 + 1 FREE
-   Price: ₹24.50 × 144 = ₹3,528.00
-
-🏪 *Retailer:* Apex Wholesale Mart (9876543210)
-📍 *Route / Area:* Central Market Route
-```
-
-Warehouse dispatch clerks can read carton and scheme totals instantly without manual packing math.
-
-### 6.3. Frontend Distributor Desk & CSV Rate Synchronization
-
-To eliminate the friction of navigating WordPress admin screens on mobile phones, `modules/wholesale/` exposes the
-`[swac_distributor_portal]` shortcode:
-
-1. **3-Tier Role Authentication & Rate Limiting**: Phone access is authenticated via role-specific passcodes:
-   - 👑 **Owner Role** (`swac_b2b_master_pin`): Full administrative authority over rates, MOQ, schemes, approved retailers, store settings, CSV sync, and product creation.
-   - 📦 **Staff Role** (`swac_b2b_staff_pin`): Warehouse stock toggle authority (`[ 🟢 IN STOCK ]` / `[ 🔴 OUT OF STOCK ]`). Rates and schemes are read-only; administrative features are hidden.
-   - 💼 **Salesman Role** (`swac_b2b_salesman_pin`): Field rep order booking authority. Can browse catalog rates and view approved retailer route directory (with private retailer PINs stripped); editing and admin tools are hidden.
-   Protected by fail-closed missing PIN guards and IP-based rate limiting (5 attempts / 15 min lock). Successful entry issues a session token tracked in `swac_b2b_desk_tokens` with a 30-day sliding expiry and 1-tap `🔒 Lock` invalidation. Cross-Origin Resource Sharing (CORS) is supported for standalone Flutter Web clients via `rest_allowed_cors_headers` (`X-SWAC-Master-Token`, `X-SWAC-Retailer-Token`).
-2. **Counter-Speed Quick-Update Grid (`/desk/fast-row-update`)**: An in-place tabular spreadsheet editor enabling sub-100ms
-   updates for Rate (PTR), Retail MRP, MOQ, and shorthand schemes (`10+1`, `10:2%`, `2% CD`), plus 1-tap stock pill toggling
-   (`instock`/`outofstock`) bypassing heavy `WC_Product::save()` lifecycle hooks.
-3. **Store & Delivery Settings (`/desk/settings`)**: Mobile-friendly tab allowing distributors to adjust WhatsApp contact,
-   store display title, city focus, free delivery cutoff thresholds, and flat delivery fees directly with dynamic `wp_options` fallbacks.
-4. **1-Click CSV Sync**:
-    - `GET /wp-json/swac/v1/desk/export-csv`: Streams catalog rates as a UTF-8 BOM CSV, directly editable in Microsoft
-      Excel.
-    - `POST /wp-json/swac/v1/desk/import-csv`: Bulk updates product rates, carton packs, and stock states idempotently,
-      triggering automatic cache invalidation.
-5. **Modular Controller Architecture**: The REST backend is decomposed into domain-specific sub-controllers under
-   `modules/wholesale/rest/` (`auth.php`, `products.php`, `shorthand.php`, `create-product.php`, `retailers.php`, `csv.php`,
-   `settings.php`) for maintainability.
-
----
-
-## 7. Shikhar-Style Walled Garden & Search Engine Stealth Shield
-
-For distributors requiring complete privacy from competing wholesalers and public visitors:
-
-### 7.1. Walled Garden Mode (`SWAC_CATALOG_MODE = 'walled_garden'`)
-
-- The entire catalog, product pages, pricing, and search are hidden behind a full-screen B2B Wholesale PIN login gate.
-- Authenticated retailers see the catalog immediately with zero layout flash (FOUC) thanks to a synchronous `<head>` script.
-- WhatsApp 1-Tap Auto-Login links (`?b2b_login=PHONE&pin=PIN`) allow distributors to onboard retailers with a single WhatsApp tap.
-
-### 7.2. Search Engine Stealth Shield (`SWAC_PRIVATE_CATALOG = true`)
+For testing stores, staging sites, or private retail catalogs requiring complete privacy from search engines:
 
 - Emits `X-Robots-Tag: noindex, nofollow, noarchive` on all catalog headers.
 - Outputs `<meta name="robots" content="noindex, nofollow">` in the HTML head.
@@ -247,7 +175,7 @@ For distributors requiring complete privacy from competing wholesalers and publi
 
 ---
 
-## 8. Static JSON Search Index & Instant Predictive Search Engine
+## 7. Static JSON Search Index & Instant Predictive Search Engine
 
 Standard WordPress search executes expensive MySQL `LIKE '%...%'` queries across `wp_posts` and `wp_postmeta`, bypassing full-page cache and bogging down catalog browsing.
 

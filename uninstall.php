@@ -13,8 +13,9 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-// 1. Remove the explore module cache version counter.
+// 1. Remove the explore module cache and search index version counters.
 delete_option('swac_explore_cache_version');
+delete_option('swac_search_index_version');
 
 // 2. Remove any swac_* transients left by the explore/pharmacy modules.
 //    Transients expire naturally, but this gives a clean slate on uninstall.
@@ -30,13 +31,13 @@ $wpdb->query(
 // 3. Remove the cron lockdown flag.
 delete_option('swac_cron_cleaned');
 
-// 4. Remove wholesale desk options and credentials.
+// 4. Remove orphaned legacy options if present.
 delete_option('swac_b2b_approved_retailers');
 delete_option('swac_b2b_master_pin');
 delete_option('swac_b2b_staff_pin');
 delete_option('swac_b2b_salesman_pin');
 delete_option('swac_b2b_desk_tokens');
-delete_option('swac_b2b_master_hash'); // Clean legacy single token if present
+delete_option('swac_b2b_master_hash');
 
 // 5. Remove store setting overrides.
 delete_option('swac_store_phone');

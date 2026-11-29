@@ -232,61 +232,17 @@ define('SWAC_MODULE_SEO', false);
 define('SWAC_ENABLE_SITEMAP', false);
 
 /**
- * Wholesale / B2B Schemes module  →  /modules/wholesale/
- *
- * Adds: Wholesale PTR pricing, MRP-to-PTR retailer margin badges,
- * active scheme tags (free goods, volume tier slabs, cash discount),
- * carton packing guide labels, and direct shop-page bulk ordering.
- */
-define('SWAC_MODULE_WHOLESALE', true);
-
-/**
- * Catalog Operating Mode.
- *
- * Defines the storefront persona:
- *
- *   - 'walled_garden' : (Wholesalers / Distributors — Shikhar style)
- *                       100% private B2B portal. The entire catalog, products, and prices
- *                       are walled behind Phone + 4-digit PIN. Unauthenticated visitors cannot
- *                       view products or prices. Automatically shields the site from search
- *                       engines (noindex, nofollow, robots.txt disallow). Enables 1-tap
- *                       route-based WhatsApp ordering for retailers.
- *
- *   - 'hybrid'        : (B2B + B2C Catalog)
- *                       Public catalog browsing for guests; rates and bulk ordering
- *                       locked behind 4-digit PIN for approved retailers.
- *
- *   - 'retail'        : (Standard B2C Store like GuwahatiOne)
- *                       Public retail consumer storefront. Standard pricing, MRP strike-throughs,
- *                       residential delivery address, and same-day cutoff timers.
- */
-define('SWAC_CATALOG_MODE', 'walled_garden');
-
-/**
  * Private Catalog / Stealth Mode (Search Engine Invisibility).
  *
- * When TRUE (or automatically when SWAC_CATALOG_MODE is 'walled_garden'):
+ * When TRUE:
  *   - Search engines (Google, Bing) are blocked via X-Robots-Tag: noindex, nofollow
  *   - Meta robots tag noindex is printed in <head>
  *   - Disallow: / is added to robots.txt
  *   - XML Sitemap (/sitemap.xml) is disabled
+ *
+ * Default: false (public retail catalog).
  */
-define('SWAC_PRIVATE_CATALOG', true);
-
-if (!function_exists('swac_get_catalog_mode')) {
-    /**
-     * Retrieves the resolved catalog operating mode.
-     *
-     * @return string 'walled_garden'|'hybrid'|'retail'
-     */
-    function swac_get_catalog_mode(): string
-    {
-        if (defined('SWAC_CATALOG_MODE')) {
-            return (string)SWAC_CATALOG_MODE;
-        }
-        return swac_is_module_active('wholesale') ? 'walled_garden' : 'retail';
-    }
-}
+define('SWAC_PRIVATE_CATALOG', false);
 
 if (!function_exists('swac_is_private_catalog')) {
     /**
@@ -296,10 +252,7 @@ if (!function_exists('swac_is_private_catalog')) {
      */
     function swac_is_private_catalog(): bool
     {
-        if (defined('SWAC_PRIVATE_CATALOG') && SWAC_PRIVATE_CATALOG) {
-            return true;
-        }
-        return swac_get_catalog_mode() === 'walled_garden';
+        return defined('SWAC_PRIVATE_CATALOG') && (bool)SWAC_PRIVATE_CATALOG;
     }
 }
 
@@ -368,9 +321,6 @@ add_filter('swac_active_modules', function (array $modules): array {
     }
     if (SWAC_MODULE_SEO && !in_array('seo', $modules, true)) {
         $modules[] = 'seo';
-    }
-    if (SWAC_MODULE_WHOLESALE && !in_array('wholesale', $modules, true)) {
-        $modules[] = 'wholesale';
     }
     return $modules;
 }, 5);

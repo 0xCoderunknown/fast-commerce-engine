@@ -113,24 +113,7 @@ if (swac_is_module_active('explore') && is_dir(SWAC_PATH . 'modules/explore')) {
     }
 }
 
-// 3. Wholesale / B2B Schemes Module
-if (swac_is_module_active('wholesale') && is_dir(SWAC_PATH . 'modules/wholesale')) {
-    $wholesale_files = [
-        'modules/wholesale/product-meta.php',
-        'modules/wholesale/shop-card.php',
-        'modules/wholesale/retailer-auth.php',
-        'modules/wholesale/login-modal.php',
-        'modules/wholesale/frontend-desk.php',
-        'modules/wholesale/walled-garden.php',
-    ];
-    foreach ($wholesale_files as $file) {
-        if (file_exists(SWAC_PATH . $file)) {
-            require_once SWAC_PATH . $file;
-        }
-    }
-}
-
-// 4. Native SEO Module
+// 3. Native SEO Module
 if (swac_is_module_active('seo') && is_dir(SWAC_PATH . 'modules/seo')) {
     $seo_files = [
         'modules/seo/homepage-schema.php',

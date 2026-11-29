@@ -50,7 +50,6 @@
     const STORAGE_KEY = 'swac_cart';
     const LAST_ORDER_KEY = 'swac_last_order';
     const CUSTOMER_STORAGE_KEY = 'swac_customer_details';
-    const RETAILER_STORAGE_KEY = 'swac_b2b_retailer';
 
     // ── Submodule Resolvers (Zero-build modular architecture) ─────────────────
     function getDeliveryEngine() {
@@ -108,20 +107,6 @@
                         area: (data.area || '').trim(),
                         pincode: (data.pincode || '').trim()
                     };
-                }
-            }
-
-            // Fallback / enrich with authenticated B2B retailer identity
-            const retailer = getSavedRetailer();
-            if (retailer && retailer.store_name) {
-                if (!details) {
-                    details = {name: '', address: '', landmark: '', area: '', pincode: ''};
-                }
-                if (!details.name) {
-                    details.name = retailer.store_name + (retailer.owner_name ? ' (' + retailer.owner_name + ')' : '');
-                }
-                if (!details.area && retailer.area) {
-                    details.area = retailer.area;
                 }
             }
 
@@ -309,8 +294,6 @@
             existing.price = item.price || existing.price;
             existing.mrp = item.mrp || existing.mrp;
             existing.salePrice = item.salePrice || existing.salePrice;
-            existing.cartonPack = item.cartonPack || existing.cartonPack;
-            existing.schemeBadge = item.schemeBadge || existing.schemeBadge;
         } else {
             if (addQty > CONFIG.maxQtyPerItem) {
                 showToast(`Maximum ${CONFIG.maxQtyPerItem} units allowed per item for retail orders.`);
@@ -354,8 +337,6 @@
                     mrp: item.mrp,
                     salePrice: item.salePrice,
                     qty: item.qty || 1,
-                    cartonPack: item.cartonPack || 0,
-                    schemeBadge: item.schemeBadge || '',
                     isRx: item.isRx || false
                 })),
                 timestamp: Date.now()
@@ -517,7 +498,6 @@
                 isLoyaltyActive: isLoyaltyActive,
                 loyaltyChoice: loyaltyChoice,
                 getDeliveryEstimate: getDeliveryEstimate,
-                getSavedRetailer: getSavedRetailer,
             });
         }
         return '';
@@ -587,14 +567,10 @@
             const delivEl = safeDoc.querySelector('.swac-action-row');
             const mrpRaw = delivEl ? delivEl.dataset.productMrp : null;
             const salePriceRaw = delivEl ? delivEl.dataset.productSalePrice : null;
-            const cartonPackRaw = delivEl ? delivEl.dataset.cartonPack : null;
-            const schemeBadgeRaw = delivEl ? delivEl.dataset.schemeBadge : null;
             const isRxRaw = delivEl ? delivEl.dataset.isRx : null;
 
             const mrp = mrpRaw ? parseFloat(mrpRaw) : unitPrice;
             const salePrice = salePriceRaw ? parseFloat(salePriceRaw) : unitPrice;
-            const cartonPack = cartonPackRaw ? parseInt(cartonPackRaw, 10) : 0;
-            const schemeBadge = schemeBadgeRaw || '';
             const isRx = isRxRaw === '1';
 
             const item = {
@@ -605,8 +581,6 @@
                 mrp: mrp,
                 salePrice: salePrice,
                 qty: qty,
-                cartonPack: cartonPack,
-                schemeBadge: schemeBadge,
                 isRx: isRx,
             };
 
@@ -640,7 +614,7 @@
             if (!btn) return;
             e.preventDefault();
 
-            const parentAction = btn.closest('.swac-b2b-loop-action, .swac-b2b-loop-wrapper, .swac-action-row');
+            const parentAction = btn.closest('.swac-action-row');
             const qtyInput = parentAction ? parentAction.querySelector('.swac-qty-input') : null;
             let qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
             if (qty < 1) qty = 1;
@@ -654,8 +628,6 @@
                 mrp: parseFloat(btn.dataset.productMrp) || 0,
                 salePrice: parseFloat(btn.dataset.productSalePrice) || 0,
                 qty: qty,
-                cartonPack: parseInt(btn.dataset.cartonPack, 10) || 0,
-                schemeBadge: btn.dataset.schemeBadge || '',
                 isRx: btn.dataset.isRx === '1',
             };
 
@@ -712,8 +684,6 @@
 
                 const mrpRaw = row ? row.dataset.productMrp : null;
                 const salePriceRaw = row ? row.dataset.productSalePrice : null;
-                const cartonPackRaw = row ? row.dataset.cartonPack : null;
-                const schemeBadgeRaw = row ? row.dataset.schemeBadge : null;
                 const isRxRaw = row ? row.dataset.isRx : null;
 
                 const item = {
@@ -724,8 +694,6 @@
                     mrp: mrpRaw ? parseFloat(mrpRaw) : unitPrice,
                     salePrice: salePriceRaw ? parseFloat(salePriceRaw) : unitPrice,
                     qty: qty,
-                    cartonPack: cartonPackRaw ? parseInt(cartonPackRaw, 10) : 0,
-                    schemeBadge: schemeBadgeRaw || '',
                     isRx: isRxRaw === '1',
                 };
 
@@ -777,15 +745,6 @@
         return getKolkataDeliveryEstimate(customNow);
     }
 
-    function getSavedRetailer() {
-        try {
-            const raw = localStorage.getItem(RETAILER_STORAGE_KEY);
-            return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-            return null;
-        }
-    }
-
     function hydrateDeliveryNotice() {
         if (!safeDoc) return;
         const message = getDeliveryCutoffMessage();
@@ -831,7 +790,6 @@
         sendOrderToWhatsApp,
         getDeliveryEstimate,
         getDeliveryCutoffMessage,
-        getSavedRetailer,
         hydrateDeliveryNotice,
     };
 

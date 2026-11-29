@@ -3,7 +3,6 @@
  *
  * Compiles in-memory cart items and customer delivery details into an itemized,
  * structured, URL-safe plain-text WhatsApp order message.
- * Supports B2B wholesale cartons, free goods schemes, and customer addresses.
  *
  * @package StatelessWaCommerce
  */
@@ -79,18 +78,6 @@
             if (item.qty > 1) {
                 line += ` — Qty: ${item.qty}`;
             }
-            if (item.cartonPack > 0) {
-                const fullCartons = Math.floor(item.qty / item.cartonPack);
-                const loosePcs = item.qty % item.cartonPack;
-                if (fullCartons > 0 && loosePcs > 0) {
-                    line += ` (${fullCartons} Ctn + ${loosePcs} pcs)`;
-                } else if (fullCartons > 0) {
-                    line += ` (${fullCartons} Carton${fullCartons > 1 ? 's' : ''})`;
-                }
-            }
-            if (item.schemeBadge) {
-                line += `\n   Scheme: ${item.schemeBadge}`;
-            }
             const unitPriceNum = parseFloat(item.salePrice) || 0;
             if (unitPriceNum > 0) {
                 if (item.qty > 1) {
@@ -139,21 +126,7 @@
             msg += `\n\n*Estimated Delivery:* ${estimate}`;
         }
 
-        const retailer = (typeof deps.getSavedRetailer === 'function') ? deps.getSavedRetailer() : null;
-        if (retailer && retailer.store_name) {
-            msg += `\n\n🏪 *Retailer:* ${sanitizeField(retailer.store_name)} (${sanitizeField(retailer.phone)})`;
-            if (retailer.area) {
-                msg += `\n📍 *Route / Area:* ${sanitizeField(retailer.area)}`;
-            }
-        }
-
-        if (details && details.isB2B) {
-            msg += `\n\n🚚 *Dispatch Route:* ${sanitizeField(details.area || 'Wholesale Delivery Route')}`;
-            if (details.remarks) {
-                msg += `\n📝 *Dispatch Note:* ${sanitizeField(details.remarks)}`;
-            }
-            msg += `\n${sep}`;
-        } else if (details) {
+        if (details) {
             msg += `\n\n*Delivery Details:*`
                 + `\nName: ${sanitizeField(details.name)}`
                 + `\nAddress: ${sanitizeField(details.address)}`;

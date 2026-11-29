@@ -1,7 +1,7 @@
 # Shortcodes Reference Manual
 
 This document is the **authoritative single source of truth** for all shortcodes available in **Stateless WhatsApp Commerce for WooCommerce**.
-It serves as the definitive reference for visual page builders (Breakdance, Elementor, Bricks), custom theme templates, and store engineers.
+It serves as the definitive reference for visual page builders (Elementor, Bricks), custom theme templates, and store engineers.
 
 > 📖 **Related Documentation**:
 > - Technical Architecture: [docs/architecture.md](architecture.md)
@@ -20,7 +20,6 @@ The plugin separates presentation tags into two architectural tiers:
    Domain-specific enhancements that can be individually enabled or disabled in `features.php`:
    - **Explore Directory Module (`modules/explore/`)**: Directory browsing for brands, parent-child taxonomy grids, and instant client-side directory search.
    - **Pharmacy Subsystem (`modules/pharmacy/`)**: Clinical medicine features including active salt formulas, generic substitution savings boxes, Rx badges, and sizing guides.
-   - **Wholesale & B2B Subsystem (`modules/wholesale/`)**: Trade ordering, carton packing logic, approved retailer directory, and the complete frontend Distributor Desk.
 
 ---
 
@@ -53,11 +52,6 @@ The plugin separates presentation tags into two architectural tiers:
 | `[swac_rx_badge]` | Prescription required regulatory badge | None |
 | `[swac_size_chart]` | Diaper & apparel size chart accordion | None |
 | `[swac_explore_salts]` | Alphabetical chemical composition directory grid | `columns`, `hide_empty`, `orderby`, `order` |
-
-### Module 3: Wholesale & B2B Trade (`modules/wholesale/`)
-| Shortcode | Purpose | Key Attributes |
-|:---|:---|:---|
-| `[swac_distributor_portal]` | Frontend mobile-first distributor workspace (rates, stock, PINs, CSV) | None (Secured by Master PIN / Admin) |
 
 ---
 
@@ -265,31 +259,4 @@ Dedicated to clinical pharmacy, chemical compositions, and healthcare regulatory
 - **Example**:
   ```text
   [swac_explore_salts columns="4" hide_empty="false"]
-  ```
-
----
-
-## Module 3: Wholesale & B2B Trade Subsystem (`modules/wholesale/`)
-
-Empowers stockists and distributors with counter-speed rate management, wholesale carton ordering, and mobile administrative controls.
-
-### `[swac_distributor_portal]`
-
-- **Aliases**: `[swac_frontend_admin]`
-- **Purpose**: Embeds a zero-admin, mobile-friendly Frontend Distributor Desk on any Breakdance or theme page (e.g. `/distributor/`). Enables wholesalers, sales reps, and dispatch clerks to:
-    1. **3-Tier Role Access Control (Owner, Staff & Salesman)**:
-        - **Owner**: Authenticated via Master PIN (`swac_b2b_master_pin`) or logged-in WordPress Administrator. Full control over rates (PTR), Retail MRP, MOQ, carton packs, promotional schemes, fast product photo creation, retailer directories, store settings, and CSV synchronization.
-        - **Staff**: Authenticated via shared Staff PIN (`swac_b2b_staff_pin`). Strictly limited to toggling stock pills (`[ 🟢 IN STOCK ]` / `[ 🔴 OUT OF STOCK ]`) and catalog search. All pricing, scheme, MOQ inputs, and administrative tabs are disabled and hidden.
-        - **Salesman**: Authenticated via Salesman PIN (`swac_b2b_salesman_pin`). Authorized for field order booking with read-only catalog browsing and approved retailer route directory viewing (with private retailer PINs stripped). Editing, stock toggles, and administrative tabs are hidden.
-    2. **Counter-Speed Quick-Update Grid**: Tab through Rate (PTR), Retail MRP, MOQ, and Scheme inputs with auto-save on blur, plus 1-tap Stock Pill toggling executing in `<100ms` via `/desk/fast-row-update`.
-    3. **Shorthand Scheme Notation**: Input single promotional strings (`"10+1"`, `"12+1 FREE"`, `"10:2%"`, `"2% CD"`) automatically parsed into structured wholesale schema.
-    4. **Fast Product Entry**: Add new simple products via a single-screen mobile form with direct phone camera / gallery photo upload (Owner only).
-    5. **Retailer Account Management**: View, approve, edit, and delete wholesale retailer accounts and assign 4-digit PINs (Owner only).
-    6. **Store & Delivery Settings**: Manage WhatsApp business number, store name, city focus, free shipping cutoff, flat delivery charge, order disclaimer, Master PIN, and Staff PIN directly from mobile with zero `wp-admin` access (Owner only).
-    7. **1-Click CSV Synchronization**: UTF-8 BOM CSV catalog export (Excel-compatible) and bulk rate/stock CSV import (Owner only).
-    8. **Multi-Session Security & Quick Lock**: Protected by Master/Staff PIN with IP rate-limiting, 30-day sliding token lifespan across multiple mobile warehouse devices, and a 1-tap `🔒 Lock` button in the header.
-- **Access**: Authorized automatically for logged-in WordPress administrators, or secured via Master PIN / Staff PIN prompt for phone access without WordPress login.
-- **Example**:
-  ```text
-  [swac_distributor_portal]
   ```

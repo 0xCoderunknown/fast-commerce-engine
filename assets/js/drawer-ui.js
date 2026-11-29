@@ -151,19 +151,6 @@
         return false;
     }
 
-    function getSavedRetailer() {
-        const api = getCartApi();
-        if (api && typeof api.getSavedRetailer === 'function') {
-            return api.getSavedRetailer();
-        }
-        try {
-            const raw = localStorage.getItem('swac_b2b_retailer');
-            return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-            return null;
-        }
-    }
-
     function hydrateDeliveryNotice() {
         const api = getCartApi();
         if (api && typeof api.hydrateDeliveryNotice === 'function') {
@@ -320,8 +307,6 @@
                     <div class="swac-item-info">
                         <span class="swac-item-name">${escHtml(item.name)}</span>
                         ${item.price ? `<span class="swac-item-price">${escHtml(item.price)}</span>` : ''}
-                        ${item.schemeBadge ? `<span class="swac-drawer-scheme-tag">🎁 ${escHtml(item.schemeBadge)}</span>` : ''}
-                        ${item.cartonPack > 0 ? `<span class="swac-drawer-carton-note">📦 1 Ctn = ${item.cartonPack} pcs</span>` : ''}
                     </div>
                     <div class="swac-item-controls">
                         <button class="swac-qty-btn swac-qty-minus" data-id="${escHtml(String(item.id))}" aria-label="Decrease quantity of ${escHtml(item.name)}">−</button>
@@ -359,30 +344,6 @@
         const container = safeDoc.getElementById('swac-address-section');
         if (!container) return;
 
-        const retailer = typeof getSavedRetailer === 'function' ? getSavedRetailer() : null;
-        if (retailer && retailer.store_name) {
-            container.innerHTML = `
-                <div class="swac-address-card swac-b2b-route-card" id="swac-address-card">
-                    <div class="swac-address-card-header">
-                        <span class="swac-address-card-badge">
-                            🚚 Wholesale Route Dispatch
-                        </span>
-                        <span style="font-size:11px; font-weight:700; color:#15803d;">✓ Route Verified</span>
-                    </div>
-                    <div class="swac-address-card-body" style="padding:10px 12px; font-size:12px; line-height:1.5;">
-                        <div style="font-weight:700; color:#0f172a; font-size:13px;">🏪 ${escHtml(retailer.store_name)}</div>
-                        <div style="color:#475569;">📍 Route / Area: <strong>${escHtml(retailer.area || 'Wholesale Delivery Route')}</strong></div>
-                        <div style="color:#475569;">📞 Mobile: <code>${escHtml(retailer.phone)}</code></div>
-                        <div style="margin-top:8px;">
-                            <input type="text" id="swac-b2b-remarks" class="swac-addr-input" style="font-size:12px; height:34px; width:100%; box-sizing:border-box;" placeholder="Optional dispatch note (e.g. transport builty, carton mark)...">
-                        </div>
-                    </div>
-                </div>
-            `;
-            updateSendButton();
-            return;
-        }
-
         const saved = getCustomerDetails();
         const isCollapsed = addressCollapsed;
         const currentDraft = addressDraft || {
@@ -399,7 +360,7 @@
                 <div class="swac-address-card" id="swac-address-card">
                     <div class="swac-address-card-header">
                         <span class="swac-address-card-badge">
-                            ${saved.name.includes('(Retailer)') ? '🏪 B2B Verified' : '📍 Delivery Address'}
+                            📍 Delivery Address
                         </span>
                         <button type="button" class="swac-address-btn swac-address-btn--text" id="swac-addr-edit-btn" aria-label="Change delivery address">Change</button>
                     </div>
@@ -733,14 +694,6 @@
             return;
         }
 
-        const retailer = typeof getSavedRetailer === 'function' ? getSavedRetailer() : null;
-        if (retailer && retailer.store_name) {
-            btn.disabled = false;
-            btn.title = 'Send order via WhatsApp';
-            btn.classList.remove('swac-btn--disabled');
-            return;
-        }
-
         const curPin = getCurrentPincode();
         if (curPin) {
             const isFree = isAlwaysFreePincode(curPin);
@@ -781,19 +734,6 @@
 
     function validateAddress() {
         if (!safeDoc) return getCustomerDetails();
-        const retailer = typeof getSavedRetailer === 'function' ? getSavedRetailer() : null;
-        if (retailer && retailer.store_name) {
-            const remarksInput = safeDoc.getElementById('swac-b2b-remarks');
-            return {
-                name: retailer.store_name + (retailer.owner_name ? ' (' + retailer.owner_name + ')' : ''),
-                address: retailer.area || 'Wholesale Registered Route',
-                landmark: '',
-                area: retailer.area || '',
-                pincode: '',
-                isB2B: true,
-                remarks: remarksInput ? remarksInput.value.trim() : ''
-            };
-        }
 
         if (addressMode === 'preview') {
             const saved = getCustomerDetails();

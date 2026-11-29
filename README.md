@@ -31,8 +31,7 @@
 **Stateless WhatsApp Commerce** transforms WooCommerce from a stateful, database-heavy checkout platform into a **zero-session, static-cache-friendly product catalog with a client-side WhatsApp commerce engine**.
 
 ### Who It Is For:
-- **Wholesale Stockists & Sub-Distributors**: B2B merchants who want a fast, mobile-friendly catalog where approved retailers view trade pricing (PTR), volume schemes, and submit trade order requests directly to sales dispatch via WhatsApp.
-- **Local Retailers & FMCG Merchants**: Businesses serving local delivery territories with residential address validation, minimum order thresholds, and time-sensitive delivery cutoff timers.
+- **Local Retailers & FMCG Merchants**: Cloud kitchens, bakeries, grocers, boutiques, and pharmacies serving local delivery territories with residential address validation, minimum order thresholds, and time-sensitive delivery cutoff timers.
 - **High-Traffic Catalog Stores**: Merchants running LiteSpeed Cache (LSCache), Nginx `fastcgi_cache`, Cloudflare, or edge reverse proxies who want catalog pages servable directly from static cache without database queries or session lock contention on cache hits.
 
 ---
@@ -131,7 +130,6 @@ The following workflow illustrates how an order moves through the stateless cata
                  │  - wa_cart.js (State Machine)       │
                  │  - order-serializer.js (wa.me URL)  │
                  │  - instant-search.js (Predictive)   │
-                 │  - retailer-auth.js (PIN & Pill)    │
                  │  - explore-search.js (Live Search)  │
                  └─────────────────────────────────────┘
                                     │
@@ -142,71 +140,28 @@ The following workflow illustrates how an order moves through the stateless cata
 
 ---
 
-## 🎭 3 Storefront Operating Personas
+## 🚀 Fast Retail & Instant Commerce Capabilities
 
-Stateless WhatsApp Commerce supports three distinct operational modes configured via `SWAC_CATALOG_MODE` in `features.php`:
+Stateless WhatsApp Commerce is engineered specifically for fast local retail, cloud kitchens, bakeries, grocers, and boutiques:
 
-### 1. `walled_garden` — Private B2B Wholesale Portal
-*Designed for stockists, distributors, and FMCG wholesalers.*
-- **Private Catalog Gate**: The storefront catalog, prices, and cart drawer are gated behind a mobile phone + 4-digit PIN authentication gate.
-- **Minimizing Layout Flash (FOUC)**: A synchronous `<head>` script inspects `localStorage['swac_b2b_retailer']` and pre-applies `.swac-retailer-auth` before first paint.
-- **Search Engine Stealth**: When `SWAC_PRIVATE_CATALOG` is enabled, the plugin emits `X-Robots-Tag: noindex, nofollow, noarchive`, renders a robots `<meta>` tag, injects `Disallow: /` into dynamic `robots.txt`, and blocks `/sitemap.xml`.
-- **Store Owner & Admin Bypass**: Logged-in WordPress Administrators and Store Managers (`manage_woocommerce`) and holders of active Master Tokens automatically bypass the frontend gate screen.
-- **WhatsApp Direct Login**: Retailers can use direct links (`?b2b_login=PHONE&pin=PIN`) that automatically verify credentials and unlock the catalog on link click.
-- **B2B Route-Based Dispatch**: Replaces consumer address fields with verified store name, mobile number, delivery route / area (e.g. *Central Market Route*, *Transport Bilty*), and dispatch remarks.
-
-### 2. `hybrid` — Dual-Audience Catalog (B2B + B2C)
-*Designed for businesses serving both retail consumers and wholesale trade accounts.*
-- Public visitors browse standard consumer products and retail pricing freely.
-- Wholesale rates (PTR), retailer margins, carton packing guides, and trade volume schemes are visually masked behind a locked view.
-- Retailers enter their mobile + 4-digit PIN in a modal to reveal wholesale pricing across the catalog without page reloads.
-- *Note on Rate Masking*: Storefront rate masking is a client-side visual layer designed to keep HTML cacheable for public visitors. For strict catalog privacy where non-approved visitors must never see items, use `walled_garden` mode.
-
-### 3. `retail` — High-Speed Consumer Storefront
-*Designed for direct-to-consumer e-commerce, pharmacies, and local businesses.*
-- Displays standard retail pricing with strike-through MRP savings badges.
+### 1. High-Speed Consumer Storefront
+- Displays retail pricing with strike-through MRP savings badges.
 - Features residential delivery address validation, timezone-aware delivery cutoff badges (e.g. same-day delivery countdown), and optional loyalty cart rewards.
 
----
+### 2. Static JSON Instant Search Engine
+- Generates a compact static JSON index (`wp-content/uploads/swac-search-index.json`) on product save/deletion.
+- Sub-10ms client-side search with Levenshtein edit distance typo tolerance, compact matching, and 1-tap cart additions without MySQL queries.
 
-## 🏢 Mobile Frontend Distributor Desk (`[swac_distributor_portal]`)
+### 3. Out-of-Stock WhatsApp Availability Fallback
+- Dead "Out of Stock" buttons are automatically replaced with an interactive WhatsApp CTA (`.swac-oos-inquiry-btn`).
+- Pre-fills store name, product title, and SKU to turn lost bounces into active customer conversations.
 
-The plugin includes a frontend, mobile-responsive **Distributor Desk** (`[swac_distributor_portal]`) that allows store owners, warehouse staff, and field salesmen to manage catalog rates, stock availability, and retailer accounts directly from a smartphone or browser without accessing `/wp-admin/`:
+### 4. Repeat Last Order (1-Tap Refill)
+- Automatically snapshots dispatched WhatsApp carts into `localStorage['swac_last_order']`.
+- When customers return and the cart is empty, displays a 1-tap refill card with automatic DOM price reconciliation.
 
-### Role-Based Access Control (Owner, Staff & Salesman)
-
-The Distributor Desk enforces role-based access between business owners, warehouse dispatchers, and field sales reps:
-
-| Feature / Action | 👑 Owner Role (`swac_b2b_master_pin`) | 📦 Staff Role (`swac_b2b_staff_pin`) | 💼 Salesman Role (`swac_b2b_salesman_pin`) |
-|:---|:---:|:---:|:---:|
-| **Authentication** | Master PIN or logged-in WP Admin | Staff PIN | Salesman PIN |
-| **Catalog Search & Rates View** | ✅ Yes | ✅ Yes (Rates Read-Only) | ✅ Yes (Rates Read-Only) |
-| **1-Tap Stock Toggle (`[ 🟢 IN STOCK ]` / `[ 🔴 OUT OF STOCK ]`)** | ✅ Yes | ✅ Yes | ❌ Read-Only |
-| **Edit Rates (PTR), Retail MRP, MOQ** | ✅ Interactive (Auto-saves on blur) | ❌ Read-Only & Disabled | ❌ Read-Only & Disabled |
-| **Edit Promotional Schemes** | ✅ Interactive (Auto-saves on blur) | ❌ Read-Only & Disabled | ❌ Read-Only & Disabled |
-| **Approved Retailers Directory** | ✅ Full Access (Create, Edit PINs) | ❌ Hidden in UI | ✅ Read-Only (PINs Stripped) |
-| **Create Product (with Camera Photo Upload)** | ✅ Accessible | ❌ Hidden in UI | ❌ Hidden in UI |
-| **Store Settings (WhatsApp, Shipping, Disclaimer, PINs)** | ✅ Accessible | ❌ Hidden in UI | ❌ Hidden in UI |
-| **Catalog CSV Export & Bulk CSV Import** | ✅ Accessible | ❌ Hidden in UI | ❌ Hidden in UI |
-
-### Implementation & Security Details:
-- **Server-Enforced Authorization**: UI restrictions are backed by server-side verification in `/wp-json/swac/v1/desk/fast-row-update`. If a request authenticated with a Staff or Salesman token attempts to update price, MRP, MOQ, scheme, or carton fields, the server rejects it with **HTTP 403 Forbidden**. Staff sessions are server-authorized strictly for toggling `in_stock`. Salesman sessions are authorized to browse products and read approved retailers (with private PINs stripped). Administrative endpoints (`/settings`, `/retailers` write, `/create-product`, `/export-csv`, `/import-csv`) strictly require Owner authorization.
-- **Fast REST Updates**: The `/fast-row-update` endpoint updates targeted product meta directly without the overhead of full `WC_Product::save()` lifecycle hooks.
-- **Multi-Device Support**: Active sessions are tracked in a multi-session token map (`swac_b2b_desk_tokens`) with a 30-day sliding expiration, allowing multiple warehouse staff devices and the owner's phone to remain authenticated concurrently.
-- **Rate-Limited PIN Verification**: Both retailer login (`/retailer-login`) and desk authentication (`/desk/auth`) endpoints use transient-based IP attempt throttling (5 failed attempts locks out authentication for 15 minutes).
-- **Shorthand Promotional Scheme Parser**: Type shorthand schemes directly into the table:
-  - `"10+1"`, `"12+1 FREE"`, or `"10 plus 1"` → Free goods scheme.
-  - `"10:2%"` or `"25:5%"` → Volume slab tier discounts.
-  - `"2% CD"`, `"3%"`, or `"5% Off"` → Cash / percentage discount scheme.
-- **Excel-Ready CSV Export**: Catalog CSV exports stream with a UTF-8 Byte Order Mark (`\xEF\xBB\xBF`) for compatibility with spreadsheet software such as Microsoft Excel.
-
----
-
-## 📱 Related Standalone Project: Wholesale Desk
-
-If you are looking for an independent, standalone web client, consider **[0xCoderunknown/wholesale-desk](https://github.com/0xCoderunknown/wholesale-desk)**:
-- **What it is**: A separate Flutter Web application project inspired by the wholesale workflows in this plugin.
-- **Relationship**: It is a related standalone option developed separately. It is **not** bundled with, required by, or dependent on this WordPress plugin.
+### 5. Private Stealth Shield (`SWAC_PRIVATE_CATALOG`)
+- For staging or private testing sites, enables instant search engine shielding with `noindex, nofollow`, `robots.txt` disallows, and sitemap suppression.
 
 ---
 
@@ -220,9 +175,9 @@ If you are looking for an independent, standalone web client, consider **[0xCode
 ### 2. Modular Client State Machine (0 Dependencies)
 - **`delivery-engine.js`**: Pure calculations for delivery cutoff windows (e.g. Asia/Kolkata IST) and postal code zone evaluations.
 - **`cart-math.js`**: Calculates subtotals, MRP values, savings amounts, savings percentages, loyalty reward items, and shipping charges.
-- **`order-serializer.js`**: Compiles items, carton conversions, scheme tags, delivery notes, and sanitized address fields into an itemized, URL-safe plain-text WhatsApp order string.
+- **`order-serializer.js`**: Compiles items, delivery notes, and sanitized address fields into an itemized, URL-safe plain-text WhatsApp order string.
 - **`drawer-ui.js`**: Controls the slide-out drawer markup, quantity steppers, postal code validation indicators, and loyalty reward banners.
-- **`retailer-auth.js`**: Manages client-side PIN entry modals, floating status pill (`👑 Distributor Admin` / `🏪 Retailer: Store Name`), and Walled Garden gate interactions.
+- **`instant-search.js`**: High-performance client-side predictive search with Levenshtein typo tolerance.
 - **`explore-search.js`**: Provides real-time, debounced client-side search filtering across directory grids.
 - **`wa_cart.js`**: Orchestrates `localStorage['swac_cart']` data operations, DOM price reconciliation on drawer open, and WhatsApp launch.
 
@@ -237,7 +192,6 @@ If you are looking for an independent, standalone web client, consider **[0xCode
   - *Weekend*: *"Order now to get it by Monday"*
 
 ### 4. Optional Submodules
-- **Wholesale & Schemes (`modules/wholesale/`)**: Wholesale PTR rates, MOQ, carton packing guides, trade margin displays, and dedicated modular stylesheet (`assets/css/modules/wholesale.css`).
 - **Pharmacy & Clinical (`modules/pharmacy/`)**: Active chemical compositions (`composition`), quantitative pack sizes (`pack_size`), prescription requirement indicators (`isRx`), and generic alternative price comparisons.
 - **Explore & Directories (`modules/explore/`)**: Brand and category directory grids featuring client-side live search.
 - **Native SEO (`modules/seo/`)**: Schema.org JSON-LD Product & WebSite metadata, OpenGraph tags, canonical tags, and optional streaming XML sitemap (`sitemap-generator.php`).
@@ -250,9 +204,8 @@ If you are looking for an independent, standalone web client, consider **[0xCode
 Stateless WhatsApp Commerce is designed to work alongside standard WordPress themes and visual page builders without overriding theme template files:
 
 - **Theme Agnostic**: Leaves site layouts, typography, headers, and archive loops untouched.
-- **Page Builder Tested**: Compatible with **Breakdance Builder**, **Elementor**, **Bricks**, **Divi**, **Oxygen**, **Beaver Builder**, and **WordPress Block Themes** (Full Site Editing).
+- **Page Builder Tested**: Compatible with **Elementor**, **Bricks**, **Divi**, **Oxygen**, **Beaver Builder**, and **WordPress Block Themes** (Full Site Editing).
 - **Preview Detection Engine**: Built-in `swac_is_page_builder_preview()` automatically exempts page builder editing canvases from cart/checkout redirects.
-- **Breakdance Fixed Canvas**: The Distributor Desk enforces an explicit 1200px desktop boundary (`.swac-desk-container`) so layout remains stable on blank Breakdance canvas pages without container wrappers.
 - **Add-to-Cart Interception**:
   - **Loop Cards**: Hooks into `woocommerce_loop_add_to_cart_link` to route clicks into client-side cart actions.
   - **Single Product Pages**: Intercepts `form.cart` submission (`.single_add_to_cart_button`) directly via vanilla JS (`preventDefault`), adding items immediately to `localStorage` without page reloads.
@@ -277,7 +230,7 @@ All settings are plain PHP constants. Edit and save:
 ```php
 // --- Store Identity ---
 define('SWAC_PHONE',            '919876543210'); // Demo WhatsApp phone in E.164 format (no '+' or spaces)
-define('SWAC_STORE_NAME',       'Apex Wholesale Mart'); // Store display name
+define('SWAC_STORE_NAME',       'Fresh Mart'); // Store display name
 define('SWAC_CITY_NAME',        'Mumbai');      // City / geographic territory (optional)
 
 // --- Delivery & Shipping ---
@@ -325,18 +278,14 @@ define('SWAC_LOCKDOWN_ADMIN_CLEANUP',      true); // Removes noisy WP dashboard 
 define('SWAC_LOCKDOWN_REGISTRATION',       true); // Suppresses guest account registration & emails
 define('SWAC_LOCKDOWN_SCRIPT_DEQUEUE',     true); // Dequeues unused WC block styles & scripts
 
-// ZONE 3: Modules & Operating Persona
+// ZONE 3: Optional Modules & Store Persona
 define('SWAC_MODULE_PHARMACY',  false);          // Rx flags, compositions, pack sizes
 define('SWAC_MODULE_EXPLORE',   false);          // Brand & category live directory grids
 define('SWAC_MODULE_SEO',       false);          // Native Schema.org JSON-LD & OpenGraph
 define('SWAC_ENABLE_SITEMAP',   false);          // Streaming /sitemap.xml (independent toggle)
-define('SWAC_MODULE_WHOLESALE', true);           // B2B PTR rates, schemes & distributor desk
 
-// Storefront Operating Mode: 'walled_garden' | 'hybrid' | 'retail'
-define('SWAC_CATALOG_MODE',     'walled_garden');
-
-// Search Engine Invisibility (Auto-enabled in walled_garden mode)
-define('SWAC_PRIVATE_CATALOG',  true);           // noindex, nofollow, disallow robots, 404 sitemap
+// Search Engine Stealth Shield (Optional)
+define('SWAC_PRIVATE_CATALOG',  false);          // noindex, nofollow, disallow robots, 404 sitemap
 ```
 
 ---
@@ -415,7 +364,6 @@ All shortcodes strictly utilize the unified `[swac_*]` namespace and render vali
 | `[swac_price_pack_hierarchy]` | Pricing Engine | Unified container bundling both price block and pack size badge. |
 | `[swac_stock_status]` | Single Product | Stock status indicator notice for product templates. |
 | `[swac_delivery_notice]`| Delivery Engine | Timezone-aware delivery cutoff notice with dynamic calendar date stamping. |
-| `[swac_distributor_portal]`| Wholesale B2B | Mobile frontend Distributor Desk with quick rate sheet, camera upload, and CSV sync. |
 | `[swac_explore_brands]` | Explore Module | Brand directory grid with client-side live search and product counts. |
 | `[swac_categories_grid]`| Explore Module | Category directory grid with client-side live search. |
 | `[swac_directory_search]`| Explore Module | Standalone search bar for brand and category listings. |
@@ -441,7 +389,7 @@ This repository maintains a strict **single source of truth** architecture. Info
 |:---|:---|:---|
 | **[README.md](README.md)** | Store Owners & Developers | Project overview, architecture, configuration walkthrough, storefront modes, and quick-start. |
 | **[docs/shortcodes.md](docs/shortcodes.md)** | Page Builders & Frontend Devs | **Definitive Shortcode Reference**: Exhaustive attribute dictionaries, visual examples, and shortcode outputs. |
-| **[docs/architecture.md](docs/architecture.md)** | Systems Architects & Devs | **Definitive Architecture Deep Dive**: Zero-session caching, DOM state machine, delivery engine, and B2B rate masking. |
+| **[docs/architecture.md](docs/architecture.md)** | Systems Architects & Devs | **Definitive Architecture Deep Dive**: Zero-session caching, DOM state machine, delivery engine, and client-side commerce. |
 | **[AGENTS.md](AGENTS.md)** | AI Agents & Maintainers | **Maintainer & AI Operating Manual**: Immutable invariants, state schemas, subsystem ownership, and REST matrix. |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | Open Source Contributors | Community contribution guidelines, coding standards, branch workflow, and test requirements. |
 | **[SECURITY.md](SECURITY.md)** | Security Researchers | Supported versions matrix, vulnerability disclosure process, and plugin security model. |
@@ -457,7 +405,7 @@ This repository maintains a strict **single source of truth** architecture. Info
 - **Web Server / Full-Page Cache**: LiteSpeed Web Server (LSCache), Nginx (`fastcgi_cache`), Apache, or Cloudflare / Edge CDNs
 - **Database**: MySQL 5.7+ or MariaDB 10.4+
 - **Browser Compatibility**: Chrome, Firefox, Safari, Edge, Android Chrome, Mobile Safari (ES6+ vanilla JavaScript)
-- **Mobile Access Note**: The Distributor Desk and storefront are responsive web applications accessed via mobile browsers (Android Chrome, Mobile Safari). There is no native Android app bundled in this repository.
+- **Mobile Access Note**: The storefront and cart drawer are responsive web interfaces accessed via mobile browsers (Android Chrome, Mobile Safari). There is no native app bundled in this repository.
 
 ---
 
@@ -478,7 +426,6 @@ run-tests.cmd
 - `shipping-thresholds.test.js`: Free shipping threshold evaluation, flat shipping fees, and always-free postal code waivers.
 - `delivery-cutoff.test.js`: Timezone cutoff windows (morning same-day, afternoon next-day, weekend Monday cutoff).
 - `delimiter-safety.test.js`: WhatsApp base URL `?`/`&` parameter concatenation, address line-break injection sanitization, and emoji encoding.
-- `wholesale-schemes.test.js`: Wholesale PTR margins, carton conversions, free goods schemes, cash discounts, and role permission boundaries.
 - `modular-engines.test.js`: Isolated validation of `delivery-engine.js` and `cart-math.js` without browser DOM dependencies.
 - `runner.js`: PHP token balance, HPOS compatibility, text domain validation, and session/cookie invariant enforcement.
 

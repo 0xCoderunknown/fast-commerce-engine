@@ -10,17 +10,19 @@
 - **Goal:** Allow store owners/agencies to configure WhatsApp number, store name, delivery pincode zones, cutoff timers, and feature flags from **WooCommerce → WhatsApp Commerce** in `wp-admin` without editing `features.php` or `core/config.php`.
 - **Notes:** Keep `features.php` / `core/config.php` constants as optional code-level overrides.
 
-### 1.2 Prune `modules/wholesale/` (Focus 100% on Retail Fast Commerce)
+### 1.2 Prune `modules/wholesale/` (Focus 100% on Retail Fast Commerce) — [COMPLETED]
 - **Goal:** Remove `modules/wholesale/` (`distributor-desk.js`, `walled-garden.php`, `retailer-auth.php`) since B2B wholesale distribution is now a dedicated standalone platform.
 - **Benefit:** Reduces plugin surface area and keeps the FOSS plugin cleanly focused on local retail, food, and boutique WhatsApp commerce.
+- **Status:** Pruned entire `modules/wholesale/` directory, wholesale assets, REST endpoints, and test suites.
 
 ### 1.3 Optional "Lost WhatsApp Send" Beacon Log
 - **Goal:** Keep checkout 100% stateless and static-cache friendly, while optionally firing a lightweight `navigator.sendBeacon` / REST call on **"Order via WhatsApp"** click to log the cart into a tiny custom table (never heavy `wp_woocommerce_sessions` or `WC_Order`).
 - **Benefit:** Recovers orders if a customer taps checkout but gets interrupted before pressing Send in WhatsApp.
 
-### 1.4 Drop Breakdance Builder Support
+### 1.4 Drop Breakdance Builder Support — [COMPLETED]
 - **Goal:** Remove Breakdance-specific compatibility code/workarounds and rely strictly on standard WooCommerce hooks and generic shortcodes.
 - **Benefit:** Eliminates builder lock-in and maintenance overhead across WordPress/WooCommerce updates.
+- **Status:** Removed Breakdance preview query detection and references across core codebase and documentation.
 
 ### 1.5 Minimal Mobile "Quick Price & Stock" Frontend (Repurposed)
 - **Goal:** Repurpose a lightweight, Shop-Manager-gated frontend page (adapted from the `desk-template.php` pattern) for 5-second mobile `In/Out of Stock` toggles and price edits, while keeping streamlined `wp-admin` (`product-editor.php`) for desktop bulk/new product additions.
@@ -38,7 +40,7 @@
 ### 2.2 Out-of-Stock WhatsApp Availability Inquiry — [COMPLETED]
 - **Goal:** Replace dead Out-of-Stock buttons on product cards and single product pages with a 1-tap *"Ask on WhatsApp when back in stock"* button.
 - **Benefit:** Turns out-of-stock visits into direct customer conversations instead of lost bounces.
-- **Status:** Implemented via `swac_get_oos_inquiry_url()` in `core/helpers.php`, integrated in `frontend/single/product-meta.php`, `frontend/archive/archive-loop.php`, `modules/wholesale/shop-card.php`, and styled in `assets/css/frontend.css`.
+- **Status:** Implemented via `swac_get_oos_inquiry_url()` in `core/helpers.php`, integrated in `frontend/single/product-meta.php` and `frontend/archive/archive-loop.php`, and styled in `assets/css/frontend.css`.
 
 ### 2.3 Static JSON Instant Search Index (Zero-DB Predictive Search) — [COMPLETED]
 - **Goal:** Generate a lightweight static JSON catalog index on product save (similar to `coderunknown_toolbox`'s `search-indexer.php`) with sub-10ms client-side search and typo tolerance.

@@ -40,7 +40,6 @@ This plugin is a frontend-heavy, zero-session WooCommerce extension. Key areas o
 - `localStorage` cart data handling in client scripts
 - WhatsApp URL construction and customer-entered data encoding
 - Capability checks on admin-only shortcodes and tools
-- Multi-role PIN authentication (Owner, Staff, Salesman) and SHA-256 session tokens in `modules/wholesale/`
 - `$wpdb` query safety in the sitemap generator and uninstall routine
 
 ## Out of Scope

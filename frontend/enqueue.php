@@ -27,10 +27,6 @@ add_action('wp_enqueue_scripts', function () {
         wp_register_style('swac-explore-style', SWAC_URL . 'assets/css/modules/explore.css', ['swac-frontend-style'], SWAC_VERSION, 'all');
     }
 
-    if (swac_is_module_active('wholesale') && file_exists(SWAC_PATH . 'assets/css/modules/wholesale.css')) {
-        wp_enqueue_style('swac-wholesale-style', SWAC_URL . 'assets/css/modules/wholesale.css', ['swac-frontend-style'], SWAC_VERSION, 'all');
-    }
-
     if (defined('SWAC_ENABLE_SEARCH_INDEXER') && SWAC_ENABLE_SEARCH_INDEXER && file_exists(SWAC_PATH . 'assets/css/instant-search.css')) {
         wp_enqueue_style('swac-instant-search-style', SWAC_URL . 'assets/css/instant-search.css', ['swac-frontend-style'], SWAC_VERSION, 'all');
     }
