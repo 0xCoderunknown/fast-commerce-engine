@@ -158,6 +158,7 @@ The wholesale engine (`modules/wholesale/`) enables B2B trade between stockists 
 | **Retailer Auth (JS)** | `assets/js/retailer-auth.js` | Client-side 4-digit PIN verification modal, status pill, and class toggle. |
 | **Pharmacy Module** | `modules/pharmacy/` | Salt composition explorer (`[swac_explore_salts]`), prescription flags (`isRx`), pack size badges, generic medicine upsell box (`[swac_generic_box]`). |
 | **Explore Module** | `modules/explore/`, `assets/js/explore-search.js` | Brand and category directory grids (`[swac_explore_brands]`, `[swac_categories_grid]`) with live client-side search. |
+| **Instant Search & Indexer** | `core/search-indexer.php`, `assets/js/instant-search.js`, `assets/css/instant-search.css` | Sub-10ms zero-DB static JSON index compiler, Levenshtein typo-tolerant predictive client search, 1-tap cart additions, and OOS WhatsApp inquiry. |
 | **SEO Module** | `modules/seo/` | Static JSON-LD Product & WebSite schema, canonical tags, OpenGraph meta, independent XML sitemap (`modules/seo/sitemap-generator.php`). |
 
 ---
@@ -167,6 +168,7 @@ The wholesale engine (`modules/wholesale/`) enables B2B trade between stockists 
 ### 7.1. Browser LocalStorage Keys
 
 - `swac_cart`: Array of cart items `[{ id, name, price, mrp, salePrice, qty, cartonPack, schemeBadge, isRx }]`.
+- `swac_last_order`: Last dispatched order snapshot `{ items, timestamp }` for 1-tap empty drawer cart refills.
 - `swac_customer_details`: Customer delivery object `{ name, address, landmark, area, pincode }`.
 - `swac_b2b_retailer`: Authenticated retailer session `{ phone, store_name, owner_name, area, token }`.
 - `swac_b2b_master_token`: Master token authorizing Distributor Desk mobile access.
@@ -174,6 +176,7 @@ The wholesale engine (`modules/wholesale/`) enables B2B trade between stockists 
 
 ### 7.2. WordPress `wp_options` Keys
 
+- `swac_search_index_version`: Timestamp integer representing current static JSON catalog search index version.
 - `swac_b2b_approved_retailers`: Keyed array of registered retailers `[ phone => { phone, pin, store_name, owner_name, area, status, created_at } ]`.
 - `swac_b2b_master_pin`: Plain master passcode for Distributor Desk owner access.
 - `swac_b2b_staff_pin`: Plain staff passcode for Distributor Desk stock-only access.

@@ -130,6 +130,7 @@ The following workflow illustrates how an order moves through the stateless cata
                  │  - drawer-ui.js (Slide-Out Drawer)  │
                  │  - wa_cart.js (State Machine)       │
                  │  - order-serializer.js (wa.me URL)  │
+                 │  - instant-search.js (Predictive)   │
                  │  - retailer-auth.js (PIN & Pill)    │
                  │  - explore-search.js (Live Search)  │
                  └─────────────────────────────────────┘

@@ -31,6 +31,10 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_style('swac-wholesale-style', SWAC_URL . 'assets/css/modules/wholesale.css', ['swac-frontend-style'], SWAC_VERSION, 'all');
     }
 
+    if (defined('SWAC_ENABLE_SEARCH_INDEXER') && SWAC_ENABLE_SEARCH_INDEXER && file_exists(SWAC_PATH . 'assets/css/instant-search.css')) {
+        wp_enqueue_style('swac-instant-search-style', SWAC_URL . 'assets/css/instant-search.css', ['swac-frontend-style'], SWAC_VERSION, 'all');
+    }
+
     // 3. Explore & Directory Live Search JS (registered for on-demand enqueue by shortcodes)
     wp_register_script('swac-frontend-script', SWAC_URL . 'assets/js/explore-search.js', [], SWAC_VERSION, [
         'strategy' => 'defer',
@@ -117,6 +121,8 @@ add_action('wp_enqueue_scripts', function () {
             'prescription_note' => $cfg['prescription_note'],
             'max_cart_items' => (int)($cfg['max_cart_items'] ?? 10),
             'max_qty_per_item' => (int)($cfg['max_qty_per_item'] ?? 10),
+            'enable_oos_inquiry' => defined('SWAC_ENABLE_OOS_INQUIRY') ? (bool)SWAC_ENABLE_OOS_INQUIRY : true,
+            'enable_repeat_order' => defined('SWAC_ENABLE_REPEAT_ORDER') ? (bool)SWAC_ENABLE_REPEAT_ORDER : true,
             'loyalty' => $cfg['loyalty'],
             'timezone_offset' => function_exists('wp_timezone') ? (float)((wp_timezone()->getOffset(new DateTime('now', new DateTimeZone('UTC')))) / 3600) : 0.0,
             'cutoff_hour' => (int)($cfg['cutoff_hour'] ?? 12),
@@ -126,6 +132,28 @@ add_action('wp_enqueue_scripts', function () {
                 'afternoon' => __('Order now to receive it by tomorrow', 'woocommerce-whatsapp-commerce'),
             ],
         ];
+
+        // 5. Instant Predictive Search Engine
+        if (defined('SWAC_ENABLE_SEARCH_INDEXER') && SWAC_ENABLE_SEARCH_INDEXER && file_exists(SWAC_PATH . 'assets/js/instant-search.js')) {
+            wp_enqueue_script('swac-instant-search', SWAC_URL . 'assets/js/instant-search.js', [
+                'swac-cart-script',
+            ], SWAC_VERSION, [
+                'strategy' => 'defer',
+                'in_footer' => true,
+            ]);
+
+            $upload_dir = wp_get_upload_dir();
+            wp_localize_script('swac-instant-search', 'swacSearchConfig', [
+                'indexUrl' => function_exists('swac_get_search_index_url') ? swac_get_search_index_url() : '',
+                'uploadsUrl' => trailingslashit($upload_dir['baseurl']),
+                'homeUrl' => home_url('/'),
+                'shopUrl' => function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/'),
+                'currencySymbol' => $currency_symbol,
+                'storeName' => $cfg['store_name'],
+                'waNumber' => $cfg['phone_number'],
+                'waBaseUrl' => $cfg['base_url'],
+            ]);
+        }
 
         // Localize runtime configuration and delivery zones
         wp_localize_script('swac-cart-script', 'swacZones', $localized_zones);

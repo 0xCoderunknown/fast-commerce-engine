@@ -26,6 +26,23 @@ add_filter('woocommerce_loop_add_to_cart_link', function ($button_html, $product
     }
 
     if (!$product->is_in_stock()) {
+        $enable_oos = defined('SWAC_ENABLE_OOS_INQUIRY') ? SWAC_ENABLE_OOS_INQUIRY : true;
+        if ($enable_oos && function_exists('swac_get_oos_inquiry_url')) {
+            $wa_url = swac_get_oos_inquiry_url($product);
+            if (!empty($wa_url)) {
+                $icon = function_exists('swac_icon_svg') ? swac_icon_svg() : '';
+                return sprintf(
+                    '<a href="%s" target="_blank" rel="noopener noreferrer" class="button swac-oos-inquiry-btn swac-loop-oos-btn">' .
+                    '<span class="swac-btn-icon" aria-hidden="true">%s</span> ' .
+                    '<span>%s</span>' .
+                    '</a>',
+                    esc_url($wa_url),
+                    $icon,
+                    esc_html__('Ask on WhatsApp', 'woocommerce-whatsapp-commerce')
+                );
+            }
+        }
+
         return sprintf(
             '<a href="%s" class="button swac-out-of-stock-btn">%s</a>',
             esc_url($product->get_permalink()),

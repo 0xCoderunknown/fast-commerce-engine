@@ -270,7 +270,39 @@
         const cart = getCart();
 
         if (cart.length === 0) {
-            body.innerHTML = '<p class="swac-drawer-empty">Your order list is empty.</p>';
+            const api = getCartApi();
+            const config = getConfig();
+            const enableRepeat = config.enable_repeat_order !== false;
+            const lastOrder = (enableRepeat && api && typeof api.getLastOrder === 'function') ? api.getLastOrder() : null;
+            const hasRepeat = lastOrder && Array.isArray(lastOrder.items) && lastOrder.items.length > 0;
+
+            if (hasRepeat) {
+                const count = lastOrder.items.reduce((acc, it) => acc + (parseInt(it.qty, 10) || 1), 0);
+                body.innerHTML = `
+                    <div class="swac-drawer-empty-wrap">
+                        <p class="swac-drawer-empty">Your order list is empty.</p>
+                        <div class="swac-repeat-order-box">
+                            <div class="swac-repeat-order-header">
+                                <span class="swac-repeat-order-icon" aria-hidden="true">🔄</span>
+                                <div>
+                                    <strong class="swac-repeat-order-title">Repeat Last Order?</strong>
+                                    <p class="swac-repeat-order-sub">${count} item${count > 1 ? 's' : ''} from your previous order</p>
+                                </div>
+                            </div>
+                            <button type="button" class="swac-repeat-order-btn" id="swac-repeat-order-trigger">
+                                <span>Refill Cart (1-Tap)</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                safeDoc.getElementById('swac-repeat-order-trigger')?.addEventListener('click', function () {
+                    if (api && typeof api.refillFromLastOrder === 'function') {
+                        api.refillFromLastOrder();
+                    }
+                });
+            } else {
+                body.innerHTML = '<p class="swac-drawer-empty">Your order list is empty.</p>';
+            }
             updateSendButton();
             hideClearConfirm();
             return;

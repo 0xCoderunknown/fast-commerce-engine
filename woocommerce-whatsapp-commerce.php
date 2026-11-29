@@ -60,6 +60,7 @@ require_once SWAC_PATH . 'core/delivery-cutoff.php';
 require_once SWAC_PATH . 'core/delivery-zones.php';
 require_once SWAC_PATH . 'core/catalog-lockdown.php';
 require_once SWAC_PATH . 'core/cache-manager.php';
+require_once SWAC_PATH . 'core/search-indexer.php';
 
 // 📂 INTEGRATIONS
 require_once SWAC_PATH . 'integrations/ssl-security.php';

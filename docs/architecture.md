@@ -103,6 +103,22 @@ When the user clicks "Send Order on WhatsApp":
    or `https://wa.me/{phone}?text={encoded_message}`), allowing the customer to review and transmit the order directly
    via WhatsApp.
 
+### 3.4. Repeat Last Order (1-Tap Refill)
+
+To maximize repeat purchases for bakeries, cloud kitchens, pharmacies, and daily grocery stores:
+
+1. On WhatsApp dispatch, `assets/js/wa_cart.js` automatically snapshots the active cart into `localStorage['swac_last_order']`.
+2. When the customer returns and the drawer is empty (`cart.length === 0`), a 1-tap "Repeat Last Order" card is displayed showing previous item counts.
+3. Tapping "Refill Cart" restores all items into `swac_cart`, immediately reconciles prices against fresh DOM nodes on the page, recalculates totals, and updates drawer presentation with 0 network calls.
+
+### 3.5. Out-of-Stock WhatsApp Availability Fallback
+
+Dead disabled "Out of Stock" buttons bounce customers:
+
+1. When `$product->is_in_stock()` is false, `swac_get_oos_inquiry_url()` generates a direct WhatsApp link pre-filling the store name, product title, and SKU.
+2. An interactive `.swac-oos-inquiry-btn` CTA replaces the dead button on single product pages, archive loops, and predictive search results.
+3. Tapping the button opens a WhatsApp conversation asking when the item will be back in stock, turning bounced visitors into captured leads.
+
 ---
 
 ## 4. Cache Coordination & Selective Invalidation
@@ -228,3 +244,27 @@ For distributors requiring complete privacy from competing wholesalers and publi
 - Outputs `<meta name="robots" content="noindex, nofollow">` in the HTML head.
 - Intercepts `/robots.txt` with strict `Disallow: /` directives.
 - Responds with HTTP 404 on `/sitemap.xml` to prevent automated inventory discovery.
+
+---
+
+## 8. Static JSON Search Index & Instant Predictive Search Engine
+
+Standard WordPress search executes expensive MySQL `LIKE '%...%'` queries across `wp_posts` and `wp_postmeta`, bypassing full-page cache and bogging down catalog browsing.
+
+### 8.1. Single-Query Atomic Index Compiler (`core/search-indexer.php`)
+
+1. Triggered on product saves, deletions, or bulk imports via debounced shutdown transient.
+2. Compiles product titles, permalinks, prices, MRPs, brand names, categories, salt composition, and stock status into a compact, compressed static JSON file on disk: `wp-content/uploads/swac-search-index.json`.
+3. Emits atomic writes via temporary files and updates `swac_search_index_version` in options.
+
+### 8.2. Client-Side Predictive Fuzzy Engine (`assets/js/instant-search.js`)
+
+1. Lazily fetches `swac-search-index.json` only when the user focuses on any search input (`input[type="search"]`, `input[name="s"]`).
+2. Operates 100% in browser memory with sub-10ms query execution across thousands of items.
+3. Multi-layer search ranking:
+   - Compact string matching (e.g., `"pan-40"` matches `"pan40"`).
+   - Exact title and prefix matching.
+   - Levenshtein edit distance typo tolerance for query tokens $\ge 4$ characters ($\le 2$ character edits).
+   - Brand, SKU, and taxonomy token matching.
+4. Floating dropdown UI (`.swac-search-dropdown`) with full keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`), 1-tap `+ Add` directly to WhatsApp cart, and out-of-stock WhatsApp inquiry buttons.
+

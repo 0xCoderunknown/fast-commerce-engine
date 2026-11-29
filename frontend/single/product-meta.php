@@ -118,6 +118,25 @@ if (!function_exists('swac_action_row_shortcode')) {
         }
 
         if (!$product->is_in_stock()) {
+            $enable_oos = defined('SWAC_ENABLE_OOS_INQUIRY') ? SWAC_ENABLE_OOS_INQUIRY : true;
+            if ($enable_oos && function_exists('swac_get_oos_inquiry_url')) {
+                $wa_url = swac_get_oos_inquiry_url($product);
+                if (!empty($wa_url)) {
+                    $icon = function_exists('swac_icon_svg') ? swac_icon_svg() : '';
+                    return sprintf(
+                        '<div class="swac-action-row swac-oos-row">' .
+                        '<a href="%s" target="_blank" rel="noopener noreferrer" class="button swac-oos-inquiry-btn">' .
+                        '<span class="swac-btn-icon" aria-hidden="true">%s</span>' .
+                        '<span>%s</span>' .
+                        '</a>' .
+                        '</div>',
+                        esc_url($wa_url),
+                        $icon,
+                        esc_html__('Ask Availability on WhatsApp', 'woocommerce-whatsapp-commerce')
+                    );
+                }
+            }
+
             return sprintf(
                 '<div class="swac-action-row"><button type="button" class="button swac-out-of-stock-btn" disabled>%s</button></div>',
                 esc_html__('Out of Stock', 'woocommerce-whatsapp-commerce')

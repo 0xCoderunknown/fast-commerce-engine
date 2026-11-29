@@ -189,3 +189,27 @@ if (!function_exists('swac_is_page_builder_preview')) {
             || !empty($_GET['fl_builder']);
     }
 }
+
+if (!function_exists('swac_get_oos_inquiry_url')) {
+    /**
+     * Builds an interactive WhatsApp availability inquiry URL for out-of-stock products.
+     *
+     * @param WC_Product $product
+     * @return string
+     */
+    function swac_get_oos_inquiry_url(WC_Product $product): string
+    {
+        $cfg = function_exists('swac_get_config') ? swac_get_config() : [];
+        $store_name = !empty($cfg['store_name']) ? (string)$cfg['store_name'] : 'Store';
+        $sku = $product->get_sku() ? ' (SKU: ' . $product->get_sku() . ')' : '';
+        $msg = sprintf(
+            /* translators: 1: Store name, 2: Product name, 3: Product SKU */
+            __('Hi %1$s, I am inquiring about %2$s%3$s. When will it be back in stock?', 'woocommerce-whatsapp-commerce'),
+            $store_name,
+            $product->get_name(),
+            $sku
+        );
+        return function_exists('swac_build_whatsapp_url') ? swac_build_whatsapp_url($msg) : '';
+    }
+}
+

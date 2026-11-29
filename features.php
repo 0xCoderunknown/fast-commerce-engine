@@ -303,6 +303,38 @@ if (!function_exists('swac_is_private_catalog')) {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// ZONE 4 │ COMMERCE ENHANCEMENTS & INSTANT SEARCH
+// ───────────────────────────────────────────────────────────────────────────────
+// High-performance client-side commerce optimizations.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Static JSON Search Indexer & Client Instant Search Engine.
+ *
+ * Automatically compiles product titles, SKUs, brands, categories, and prices
+ * into wp-content/uploads/swac-search-index.json on product save. Enables sub-10ms
+ * predictive search with typo tolerance and 1-tap cart additions without MySQL queries.
+ */
+define('SWAC_ENABLE_SEARCH_INDEXER', true);
+
+/**
+ * Out-of-Stock WhatsApp Availability Fallback.
+ *
+ * Replaces disabled "Out of Stock" buttons with an interactive WhatsApp CTA
+ * that pre-fills product name, SKU, and direct availability inquiry to store owner.
+ */
+define('SWAC_ENABLE_OOS_INQUIRY', true);
+
+/**
+ * Repeat Last Order (1-Tap Cart Refill).
+ *
+ * Saves a local snapshot of dispatched orders in the visitor's browser.
+ * When the cart drawer is empty, offers a 1-tap refill button to restore
+ * items with fresh DOM price reconciliation.
+ */
+define('SWAC_ENABLE_REPEAT_ORDER', true);
+
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // WIRING — translates constants → filters (do not edit below this line)

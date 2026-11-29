@@ -19,6 +19,10 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
   - Built 0-dependency client-side LocalStorage cart state machine (`swac_cart`, `swac_customer_details`) with real-time DOM price reconciliation on drawer open.
   - Implemented slide-out cart drawer UI and floating WhatsApp order trigger bubble with item counters and interactive quantity steppers.
   - Added WhatsApp deep-link order serializer (`order-serializer.js`) formatting line items, savings, address routing, and footer disclaimers.
+  - Repeat Last Order 1-tap refill engine (`swac_last_order`, `.swac-repeat-order-box`) snapshotting dispatched WhatsApp orders into browser localStorage and presenting a 1-tap cart refill card with automatic DOM price reconciliation when the cart drawer is empty.
+  - Out-of-stock WhatsApp availability inquiry CTA (`swac_get_oos_inquiry_url`, `.swac-oos-inquiry-btn`) replacing dead disabled buttons across single product pages, archive loops, and predictive search results with pre-filled WhatsApp inquiries.
+  - Sub-10ms zero-server-load static JSON search index compiler (`core/search-indexer.php`) compiling product titles, SKUs, brands, categories, and prices into `wp-content/uploads/swac-search-index.json` on product changes.
+  - Client-side predictive instant search engine (`assets/js/instant-search.js`, `assets/css/instant-search.css`) featuring Levenshtein edit distance typo tolerance, phonetic and compact normalization, keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`), and 1-tap cart additions.
   - Configurable cart ceilings (`SWAC_MAX_CART_ITEMS`, `SWAC_MAX_QTY_PER_ITEM`) to prevent WhatsApp deep-link URL truncation (~2000 chars).
   - Optional loyalty incentive rewards system (`SWAC_LOYALTY_ENABLED`) triggered above configurable cart subtotal thresholds.
 - **Delivery & Serviceability Engine**:

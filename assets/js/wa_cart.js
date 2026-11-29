@@ -48,6 +48,7 @@
     })();
 
     const STORAGE_KEY = 'swac_cart';
+    const LAST_ORDER_KEY = 'swac_last_order';
     const CUSTOMER_STORAGE_KEY = 'swac_customer_details';
     const RETAILER_STORAGE_KEY = 'swac_b2b_retailer';
 
@@ -342,6 +343,114 @@
         getDrawerUI()?.renderDrawerItems();
     }
 
+    function saveLastOrder(cart) {
+        if (!Array.isArray(cart) || cart.length === 0) return;
+        try {
+            safeStorage.setItem(LAST_ORDER_KEY, JSON.stringify({
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    mrp: item.mrp,
+                    salePrice: item.salePrice,
+                    qty: item.qty || 1,
+                    cartonPack: item.cartonPack || 0,
+                    schemeBadge: item.schemeBadge || '',
+                    isRx: item.isRx || false
+                })),
+                timestamp: Date.now()
+            }));
+        } catch (e) {
+            // Storage quota fallback
+        }
+    }
+
+    function getLastOrder() {
+        try {
+            const raw = safeStorage.getItem(LAST_ORDER_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                return { items: parsed, timestamp: 0 };
+            }
+            if (parsed && Array.isArray(parsed.items)) {
+                return parsed;
+            }
+        } catch (e) {
+            return null;
+        }
+        return null;
+    }
+
+    function reconcileDomPrices() {
+        if (!safeDoc) return;
+        const cart = getCart();
+        if (cart.length === 0) return;
+
+        let changed = false;
+        // Check single product anchor if present
+        const anchor = safeDoc.getElementById('swac-product-data');
+        if (anchor) {
+            const anchorId = anchor.getAttribute('data-product-id');
+            const salePrice = parseFloat(anchor.getAttribute('data-product-sale-price') || '0');
+            const mrp = parseFloat(anchor.getAttribute('data-product-mrp') || '0');
+            const price = anchor.getAttribute('data-product-price');
+
+            if (anchorId && salePrice > 0) {
+                cart.forEach(item => {
+                    if (String(item.id) === String(anchorId)) {
+                        if (item.salePrice !== salePrice || item.mrp !== mrp) {
+                            item.salePrice = salePrice;
+                            item.mrp = mrp;
+                            if (price) item.price = price;
+                            changed = true;
+                        }
+                    }
+                });
+            }
+        }
+
+        // Check loop buttons if present
+        const loopButtons = safeDoc.querySelectorAll('.swac-loop-add, .swac-single-add-btn');
+        if (loopButtons && loopButtons.length > 0) {
+            loopButtons.forEach(btn => {
+                const btnId = btn.getAttribute('data-product-id');
+                const salePrice = parseFloat(btn.getAttribute('data-product-sale-price') || '0');
+                const mrp = parseFloat(btn.getAttribute('data-product-mrp') || '0');
+                const price = btn.getAttribute('data-product-price');
+
+                if (btnId && salePrice > 0) {
+                    cart.forEach(item => {
+                        if (String(item.id) === String(btnId)) {
+                            if (item.salePrice !== salePrice || item.mrp !== mrp) {
+                                item.salePrice = salePrice;
+                                item.mrp = mrp;
+                                if (price) item.price = price;
+                                changed = true;
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        if (changed) {
+            saveCart(cart);
+        }
+    }
+
+    function refillFromLastOrder() {
+        const lastOrder = getLastOrder();
+        if (!lastOrder || !Array.isArray(lastOrder.items) || lastOrder.items.length === 0) {
+            return false;
+        }
+        saveCart(lastOrder.items);
+        reconcileDomPrices();
+        refreshUI();
+        getDrawerUI()?.renderDrawerItems();
+        return true;
+    }
+
     // ── UI Updates & Drawer Coordination ─────────────────────────────────────
     function refreshUI() {
         if (!safeDoc) return;
@@ -441,6 +550,7 @@
         const url = (serializer && typeof serializer.buildWhatsAppOrderUrl === 'function')
             ? serializer.buildWhatsAppOrderUrl(baseUrl, message)
             : `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(message)}`;
+        saveLastOrder(cart);
         window.open(url, '_blank', 'noopener,noreferrer');
     }
 
@@ -705,6 +815,10 @@
         addToCart,
         removeFromCart,
         clearCart,
+        getLastOrder,
+        refillFromLastOrder,
+        saveLastOrder,
+        reconcileDomPrices,
         getCustomerDetails,
         saveCustomerDetails,
         computeCartTotals,
@@ -750,6 +864,13 @@
             getKolkataFormattedDate,
             buildOrderMessage,
             getZoneSets,
+            getCart,
+            saveCart,
+            clearCart,
+            getLastOrder,
+            refillFromLastOrder,
+            saveLastOrder,
+            reconcileDomPrices,
             CONFIG,
             setRuntimeConfig: function (cfg) {
                 Object.assign(CONFIG, cfg);
