@@ -1,5 +1,5 @@
 {
-  "name": "woocommerce-whatsapp-commerce",
+  "name": "fast-commerce-engine",
   "version": "1.1.0",
   "description": "Zero-session catalog lockdown and client-side WhatsApp commerce engine for WooCommerce",
   "main": "assets/js/wa_cart.js",

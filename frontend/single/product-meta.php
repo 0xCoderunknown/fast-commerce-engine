@@ -132,14 +132,14 @@ if (!function_exists('swac_action_row_shortcode')) {
                         '</div>',
                         esc_url($wa_url),
                         $icon,
-                        esc_html__('Ask Availability on WhatsApp', 'woocommerce-whatsapp-commerce')
+                        esc_html__('Ask Availability on WhatsApp', 'fast-commerce-engine')
                     );
                 }
             }
 
             return sprintf(
                 '<div class="swac-action-row"><button type="button" class="button swac-out-of-stock-btn" disabled>%s</button></div>',
-                esc_html__('Out of Stock', 'woocommerce-whatsapp-commerce')
+                esc_html__('Out of Stock', 'fast-commerce-engine')
             );
         }
 
@@ -154,12 +154,12 @@ if (!function_exists('swac_action_row_shortcode')) {
         <div class="swac-action-row">
             <div class="swac-qty-selector">
                 <button type="button" class="swac-qty-btn swac-qty-minus"
-                        aria-label="<?php esc_attr_e('Decrease quantity', 'woocommerce-whatsapp-commerce'); ?>">−
+                        aria-label="<?php esc_attr_e('Decrease quantity', 'fast-commerce-engine'); ?>">−
                 </button>
                 <input type="number" class="swac-qty-input" value="1" min="1" max="99"
-                       aria-label="<?php esc_attr_e('Product quantity', 'woocommerce-whatsapp-commerce'); ?>">
+                       aria-label="<?php esc_attr_e('Product quantity', 'fast-commerce-engine'); ?>">
                 <button type="button" class="swac-qty-btn swac-qty-plus"
-                        aria-label="<?php esc_attr_e('Increase quantity', 'woocommerce-whatsapp-commerce'); ?>">+
+                        aria-label="<?php esc_attr_e('Increase quantity', 'fast-commerce-engine'); ?>">+
                 </button>
             </div>
             <button
@@ -174,7 +174,7 @@ if (!function_exists('swac_action_row_shortcode')) {
                     data-is-rx="<?php echo $is_rx ? '1' : '0'; ?>"
             >
                 <?php echo $icon; ?>
-                <span><?php esc_html_e('Add to Order', 'woocommerce-whatsapp-commerce'); ?></span>
+                <span><?php esc_html_e('Add to Order', 'fast-commerce-engine'); ?></span>
             </button>
         </div>
         <?php return (string)ob_get_clean();
@@ -187,7 +187,7 @@ add_shortcode('swac_action_row', 'swac_action_row_shortcode');
  * Ensures standard WooCommerce templates display "Add to Order" rather than "Add to cart".
  */
 add_filter('woocommerce_product_single_add_to_cart_text', function ($text, $product = null) {
-    return (string)apply_filters('swac_single_button_text', __('Add to Order', 'woocommerce-whatsapp-commerce'), $product);
+    return (string)apply_filters('swac_single_button_text', __('Add to Order', 'fast-commerce-engine'), $product);
 }, 10, 2);
 
 /**

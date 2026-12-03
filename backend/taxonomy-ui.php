@@ -67,10 +67,10 @@ if (!function_exists('swac_render_taxonomy_dropdown')) {
                     name="swac_tax_select2[<?php echo esc_attr($taxonomy); ?>]"
                     class="swac-taxonomy-select2"
                     data-taxonomy="<?php echo esc_attr($taxonomy); ?>"
-                    data-placeholder="<?php echo esc_attr(sprintf(__('Select %s...', 'woocommerce-whatsapp-commerce'), $tax_name)); ?>"
+                    data-placeholder="<?php echo esc_attr(sprintf(__('Select %s...', 'fast-commerce-engine'), $tax_name)); ?>"
                     style="width: 100%;"
             >
-                <option value=""><?php echo esc_html(sprintf(__('— No %s —', 'woocommerce-whatsapp-commerce'), $tax_name)); ?></option>
+                <option value=""><?php echo esc_html(sprintf(__('— No %s —', 'fast-commerce-engine'), $tax_name)); ?></option>
                 <?php if ($selected_term) : ?>
                     <option value="<?php echo esc_attr($selected_term->term_id); ?>" selected>
                         <?php echo esc_html($selected_term->name); ?>

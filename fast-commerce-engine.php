@@ -5,7 +5,7 @@
  * Version: 1.1.0
  * Author: 0xCoderunknown
  * License: GPL-2.0-or-later
- * Text Domain: woocommerce-whatsapp-commerce
+ * Text Domain: fast-commerce-engine
  * Domain Path: /languages
  * Requires at least: 6.2
  * Requires PHP: 8.2
@@ -48,7 +48,7 @@ require_once plugin_dir_path(__FILE__) . 'features.php';
  * 🌐 LOAD PLUGIN TEXTDOMAIN
  */
 add_action('init', function () {
-    load_plugin_textdomain('woocommerce-whatsapp-commerce', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    load_plugin_textdomain('fast-commerce-engine', false, dirname(plugin_basename(__FILE__)) . '/languages');
 });
 
 // (Admin notices → backend/admin-tools.php)

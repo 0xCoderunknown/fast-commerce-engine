@@ -75,10 +75,10 @@ function swac_rx_badge_shortcode()
     $is_rx = function_exists('swac_is_prescription_product') && swac_is_prescription_product($product);
 
     if ($is_rx) {
-        return '<span class="swac-rx-badge" title="' . esc_attr__('Prescription Required', 'woocommerce-whatsapp-commerce') . '">℞ Rx Required</span>';
+        return '<span class="swac-rx-badge" title="' . esc_attr__('Prescription Required', 'fast-commerce-engine') . '">℞ Rx Required</span>';
     }
 
-    return '<span class="swac-otc-badge">' . esc_html__('OTC', 'woocommerce-whatsapp-commerce') . '</span>';
+    return '<span class="swac-otc-badge">' . esc_html__('OTC', 'fast-commerce-engine') . '</span>';
 }
 
 add_shortcode('swac_rx_badge', 'swac_rx_badge_shortcode');

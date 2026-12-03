@@ -161,9 +161,9 @@ if (!function_exists('swac_quick_stock_shortcode')) {
         if (!is_user_logged_in() || !current_user_can('manage_woocommerce')) {
             $login_url = wp_login_url(get_permalink() ?: home_url('/'));
             return '<div class="swac-qs-denied" style="max-width:480px;margin:24px auto;padding:20px;border:1px solid #e2e8f0;border-radius:10px;text-align:center;">'
-                . '<p style="margin:0 0 12px;font-weight:600;">' . esc_html__('Store Manager login required to manage quick stock and prices.', 'woocommerce-whatsapp-commerce') . '</p>'
+                . '<p style="margin:0 0 12px;font-weight:600;">' . esc_html__('Store Manager login required to manage quick stock and prices.', 'fast-commerce-engine') . '</p>'
                 . '<a href="' . esc_url($login_url) . '" class="button" style="display:inline-block;padding:10px 18px;background:#0e6b5c;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">'
-                . esc_html__('Log In as Store Manager', 'woocommerce-whatsapp-commerce')
+                . esc_html__('Log In as Store Manager', 'fast-commerce-engine')
                 . '</a></div>';
         }
 
@@ -189,16 +189,16 @@ if (!function_exists('swac_quick_stock_shortcode')) {
         ?>
         <div id="swac-quick-stock-app" class="swac-qs-wrap">
             <div class="swac-qs-header">
-                <h2 class="swac-qs-title"><?php echo esc_html__('Quick Stock & Price', 'woocommerce-whatsapp-commerce'); ?></h2>
-                <input type="search" id="swac-qs-search" class="swac-qs-search" placeholder="<?php echo esc_attr__('Search product name or SKU...', 'woocommerce-whatsapp-commerce'); ?>" autocomplete="off">
+                <h2 class="swac-qs-title"><?php echo esc_html__('Quick Stock & Price', 'fast-commerce-engine'); ?></h2>
+                <input type="search" id="swac-qs-search" class="swac-qs-search" placeholder="<?php echo esc_attr__('Search product name or SKU...', 'fast-commerce-engine'); ?>" autocomplete="off">
             </div>
             <div id="swac-qs-list" class="swac-qs-list">
-                <div class="swac-qs-loading"><?php echo esc_html__('Loading products...', 'woocommerce-whatsapp-commerce'); ?></div>
+                <div class="swac-qs-loading"><?php echo esc_html__('Loading products...', 'fast-commerce-engine'); ?></div>
             </div>
             <div id="swac-qs-pagination" class="swac-qs-pagination" style="display:none;">
-                <button type="button" id="swac-qs-prev" class="swac-qs-page-btn"><?php echo esc_html__('← Prev', 'woocommerce-whatsapp-commerce'); ?></button>
+                <button type="button" id="swac-qs-prev" class="swac-qs-page-btn"><?php echo esc_html__('← Prev', 'fast-commerce-engine'); ?></button>
                 <span id="swac-qs-page-info" class="swac-qs-page-info"></span>
-                <button type="button" id="swac-qs-next" class="swac-qs-page-btn"><?php echo esc_html__('Next →', 'woocommerce-whatsapp-commerce'); ?></button>
+                <button type="button" id="swac-qs-next" class="swac-qs-page-btn"><?php echo esc_html__('Next →', 'fast-commerce-engine'); ?></button>
             </div>
         </div>
         <?php

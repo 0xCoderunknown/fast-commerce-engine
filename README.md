@@ -8,6 +8,8 @@
 [![Zero Server Sessions: Enforced](https://img.shields.io/badge/Sessions-0%20Server%20State-orange.svg)](#1-zero-session-engine--cache-friendly-delivery)
 [![Zero Frontend Cookies: Enforced](https://img.shields.io/badge/Cookies-0%20Frontend%20Cookies-orange.svg)](#1-zero-session-engine--cache-friendly-delivery)
 
+*The open-source core engine powering [GuwahatiOne Fast Commerce](https://guwahatione.com/systems/fast-commerce/).*
+
 > [!WARNING]
 > **Important: Store Behavior Notice Upon Activation**
 >
@@ -47,33 +49,6 @@ To set proper operational expectations, store owners should note what this plugi
 
 ---
 
-## 🔄 Order Lifecycle: From Catalog to Billing
-
-```text
-  ┌────────────────────────────────────────────────────────────────────────┐
-  │ 1. BROWSE & CART ASSEMBLY (Client-Side Browser)                        │
-  │    • Visitor browses full-page cached catalog.                         │
-  │    • Items and quantities stored in localStorage['swac_cart'].         │
-  │    • DOM prices reconciled dynamically against fresh product cards.     │
-  └────────────────────────────────────────────────────────────────────────┘
-                                     │
-                                     ▼
-  ┌────────────────────────────────────────────────────────────────────────┐
-  │ 2. DELIVERY DETAILS (Client-Side Drawer)                               │
-  │    • Name, Address, Landmark, Area, Postal Code (validated vs zones).  │
-  └────────────────────────────────────────────────────────────────────────┘
-                                     │
-                                     ▼
-  ┌────────────────────────────────────────────────────────────────────────┐
-  │ 3. WHATSAPP HANDOFF (Order Request Serialization)                      │
-  │    • Pure JS serializes cart into structured plain-text wa.me URL.     │
-  │    • Optional sendBeacon logs abandoned clicks if enabled in settings. │
-  │    • Customer taps "Order via WhatsApp" → Launches WhatsApp chat.      │
-  └────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
 ## 📊 Operational Comparison
 
 | Metric / Behavior | Standard WooCommerce | Stateless WhatsApp Commerce |
@@ -88,102 +63,16 @@ To set proper operational expectations, store owners should note what this plugi
 
 ---
 
-## 🏗️ System Architecture
+## 🚀 Key Capabilities
 
-```text
-               Public Visitors / Search Crawlers
-                                    │
-                                    ▼
-                 ┌─────────────────────────────────────┐
-                 │  LiteSpeed / Nginx / Cloudflare CDN │ ──► [ Static Cache Hit ]
-                 └─────────────────────────────────────┘
-                                    │
-                                    │ (Cache Miss / Purge Only)
-                                    ▼
-                 ┌─────────────────────────────────────┐
-                 │   Zero-Session Catalog Lockdown     │
-                 │   - SWAC_Null_Session_Handler       │
-                 │   - Cart Fragments Intercept        │
-                 │   - /cart/ & /checkout/ 302 Bypass  │
-                 │   - Builder Preview Bypass Engine   │
-                 │   - HPOS Compatibility Declared     │
-                 └─────────────────────────────────────┘
-                                    │
-                                    ▼
-                 ┌─────────────────────────────────────┐
-                 │     Browser / Client State Engine   │
-                 │  - delivery-engine.js (Zones & IST) │
-                 │  - cart-math.js (Totals & MRP)      │
-                 │  - drawer-ui.js (Slide-Out Drawer)  │
-                 │  - wa_cart.js (State Machine)       │
-                 │  - order-serializer.js (wa.me URL)  │
-                 │  - instant-search.js (Predictive)   │
-                 │  - explore-search.js (Live Search)  │
-                 └─────────────────────────────────────┘
-                                    │
-                                    ▼
-                      Serialized WhatsApp Order URL
-                   [ wa.me/number?text=Itemized+Order ]
-```
+- **High-Speed Consumer Storefront**: Retail pricing with strike-through MRP savings badges, residential delivery address validation, timezone-aware delivery cutoff timers, and optional loyalty cart rewards.
+- **Static JSON Instant Search**: Generates `wp-content/uploads/swac-search-index.json` on product save/deletion for sub-10ms client-side search with Levenshtein typo tolerance and 1-tap cart additions.
+- **Out-of-Stock WhatsApp Fallback**: Replaces dead "Out of Stock" buttons with an interactive WhatsApp CTA (`.swac-oos-inquiry-btn`) pre-filled with store name, product title, and SKU.
+- **Repeat Last Order (1-Tap Refill)**: Snapshots dispatched carts into `localStorage['swac_last_order']` for 1-tap refill with automatic DOM price reconciliation.
+- **Private Stealth Shield (`SWAC_PRIVATE_CATALOG`)**: Instant `noindex, nofollow`, `robots.txt` disallows, and sitemap suppression for staging sites.
+- **Optional Modules**: Pharmacy & Clinical (`modules/pharmacy/`), Brand/Category Explore Grids (`modules/explore/`), and Native Schema.org SEO & `/sitemap.xml` (`modules/seo/`).
 
----
-
-## 🚀 Fast Retail & Instant Commerce Capabilities
-
-Stateless WhatsApp Commerce is engineered specifically for fast local retail, cloud kitchens, bakeries, grocers, and boutiques:
-
-### 1. High-Speed Consumer Storefront
-- Displays retail pricing with strike-through MRP savings badges.
-- Features residential delivery address validation, timezone-aware delivery cutoff badges (e.g. same-day delivery countdown), and optional loyalty cart rewards.
-
-### 2. Static JSON Instant Search Engine
-- Generates a compact static JSON index (`wp-content/uploads/swac-search-index.json`) on product save/deletion.
-- Sub-10ms client-side search with Levenshtein edit distance typo tolerance, compact matching, and 1-tap cart additions without MySQL queries.
-
-### 3. Out-of-Stock WhatsApp Availability Fallback
-- Dead "Out of Stock" buttons are automatically replaced with an interactive WhatsApp CTA (`.swac-oos-inquiry-btn`).
-- Pre-fills store name, product title, and SKU to turn lost bounces into active customer conversations.
-
-### 4. Repeat Last Order (1-Tap Refill)
-- Automatically snapshots dispatched WhatsApp carts into `localStorage['swac_last_order']`.
-- When customers return and the cart is empty, displays a 1-tap refill card with automatic DOM price reconciliation.
-
-### 5. Private Stealth Shield (`SWAC_PRIVATE_CATALOG`)
-- For staging or private testing sites, enables instant search engine shielding with `noindex, nofollow`, `robots.txt` disallows, and sitemap suppression.
-
----
-
-## 🚀 Key Subsystems & Modular Architecture
-
-### 1. Zero-Session Engine & Cache-Friendly Delivery
-- Replaces `WC_Session` with `SWAC_Null_Session_Handler`, keeping `wp_woocommerce_sessions` completely inert.
-- Suppresses guest cart cookies (`woocommerce_set_cart_cookies`) for public catalog visitors.
-- Dequeues `cart-fragments.js` and unregisters WooCommerce session cleanup cron jobs.
-
-### 2. Modular Client State Machine (0 Dependencies)
-- **`delivery-engine.js`**: Pure calculations for delivery cutoff windows (e.g. Asia/Kolkata IST) and postal code zone evaluations.
-- **`cart-math.js`**: Calculates subtotals, MRP values, savings amounts, savings percentages, loyalty reward items, and shipping charges.
-- **`order-serializer.js`**: Compiles items, delivery notes, and sanitized address fields into an itemized, URL-safe plain-text WhatsApp order string.
-- **`drawer-ui.js`**: Controls the slide-out drawer markup, quantity steppers, postal code validation indicators, and loyalty reward banners.
-- **`instant-search.js`**: High-performance client-side predictive search with Levenshtein typo tolerance.
-- **`explore-search.js`**: Provides real-time, debounced client-side search filtering across directory grids.
-- **`wa_cart.js`**: Orchestrates `localStorage['swac_cart']` data operations, DOM price reconciliation on drawer open, and WhatsApp launch.
-
-### 3. Delivery Zones & Cutoff Intelligence
-- **Open Mode**: Accepts any valid postal code format.
-- **Gated Mode**: Validates customer postal codes against registered service tiers (`standard`, `outskirts`).
-- **Configurable Cutoff Hour**: Customizable via `SWAC_DELIVERY_CUTOFF_HOUR` (default `12` noon).
-- **Always-Free Postal Codes**: Whitelist specific postal codes (`SWAC_ALWAYS_FREE_SHIPPING_POSTAL_CODES`) that automatically receive free delivery regardless of cart subtotal.
-- **Timezone-Aware Delivery Timers**: Dynamically updates customer-facing badges based on store local time:
-  - *Morning*: *"Order before 12 noon for same-day delivery"*
-  - *Afternoon*: *"Order now to receive it by tomorrow"*
-  - *Weekend*: *"Order now to get it by Monday"*
-
-### 4. Optional Submodules
-- **Pharmacy & Clinical (`modules/pharmacy/`)**: Active chemical compositions (`composition`), quantitative pack sizes (`pack_size`), prescription requirement indicators (`isRx`), and generic alternative price comparisons.
-- **Explore & Directories (`modules/explore/`)**: Brand and category directory grids featuring client-side live search.
-- **Native SEO (`modules/seo/`)**: Schema.org JSON-LD Product & WebSite metadata, OpenGraph tags, canonical tags, and optional streaming XML sitemap (`sitemap-generator.php`).
-- **Catalog Health (`backend/`)**: Built-in missing product images audit tool (`[swac_missing_images_finder]`).
+👉 **Architecture & Subsystem Deep Dive**: See **[docs/architecture.md](docs/architecture.md)** for the zero-session engine, client-side JS state machine, delivery zone logic, and caching details.
 
 ---
 
@@ -206,7 +95,7 @@ Stateless WhatsApp Commerce is designed to work alongside standard WordPress the
 Store owners can configure everything without code under **WooCommerce → WhatsApp Commerce** in `wp-admin` (Settings, Beacon Logs, and Search Index tools). Saved database options automatically override the PHP constant defaults in:
 
 ```text
-woocommerce-whatsapp-commerce/
+fast-commerce-engine/
   ├── backend/settings-page.php  ← No-code wp-admin UI (WooCommerce → WhatsApp Commerce)
   ├── core/config.php            ← Default store constants (phone, name, shipping, limits)
   └── features.php               ← Feature toggles (modules, lockdown groups, cleanups)
@@ -359,10 +248,10 @@ This repository maintains a strict **single source of truth** architecture. Info
 | **[docs/shortcodes.md](docs/shortcodes.md)** | Page Builders & Frontend Devs | **Definitive Shortcode Reference**: Complete `[swac_*]` shortcode list, attributes, defaults, and examples. |
 | **[docs/architecture.md](docs/architecture.md)** | Systems Architects & Devs | **Definitive Architecture Deep Dive**: Zero-session caching, DOM state machine, delivery engine, and instant search. |
 | **[AGENTS.md](AGENTS.md)** | AI Agents & Maintainers | **Maintainer & AI Operating Manual**: Non-negotiable invariants, subsystem map, and state keys. |
-| **[CONTRIBUTING.md](CONTRIBUTING.md)** | Open Source Contributors | Community contribution guidelines, coding standards, branch workflow, and test requirements. |
-| **[SECURITY.md](SECURITY.md)** | Security Researchers | Supported versions matrix, vulnerability disclosure process, and plugin security model. |
+| **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** | Open Source Contributors | Community contribution guidelines, coding standards, branch workflow, and test requirements. |
+| **[docs/SECURITY.md](docs/SECURITY.md)** | Security Researchers | Supported versions matrix, vulnerability disclosure process, and plugin security model. |
 | **[CHANGELOG.md](CHANGELOG.md)** | Release Auditors | Chronological release history adhering to Keep a Changelog and Indian date format (`DD-MM-YYYY`). |
-| **[BACKLOG.md](BACKLOG.md)** | Maintainers | Open roadmap items and future engineering proposals. |
+| **[docs/BACKLOG.md](docs/BACKLOG.md)** | Maintainers | Open roadmap items and future engineering proposals. |
 
 ---
 
@@ -402,13 +291,13 @@ run-tests.cmd
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards, pull request processes, and architectural invariants before submitting changes.
+Contributions are welcome! Please review [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for coding standards, pull request processes, and architectural invariants before submitting changes.
 
 ---
 
 ## 🔒 Security
 
-If you discover a security vulnerability within Stateless WhatsApp Commerce, please follow our coordinated disclosure policy in [SECURITY.md](SECURITY.md). Please do not disclose vulnerabilities in public GitHub issues.
+If you discover a security vulnerability within Stateless WhatsApp Commerce, please follow our coordinated disclosure policy in [docs/SECURITY.md](docs/SECURITY.md). Please do not disclose vulnerabilities in public GitHub issues.
 
 ---
 

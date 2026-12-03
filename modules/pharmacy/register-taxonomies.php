@@ -32,22 +32,22 @@ if (!defined('SWAC_TAX_GENERIC')) {
 add_action('init', function () {
     $taxonomies = [
         SWAC_TAX_SALT => [
-            'singular' => __('Composition', 'woocommerce-whatsapp-commerce'),
-            'plural' => __('Compositions', 'woocommerce-whatsapp-commerce'),
+            'singular' => __('Composition', 'fast-commerce-engine'),
+            'plural' => __('Compositions', 'fast-commerce-engine'),
             'slug' => 'composition',
             'public' => true,
             'hierarchical' => false,
         ],
         SWAC_TAX_PACK_SIZE => [
-            'singular' => __('Pack Size', 'woocommerce-whatsapp-commerce'),
-            'plural' => __('Pack Sizes', 'woocommerce-whatsapp-commerce'),
+            'singular' => __('Pack Size', 'fast-commerce-engine'),
+            'plural' => __('Pack Sizes', 'fast-commerce-engine'),
             'slug' => 'pack-size',
             'public' => true,
             'hierarchical' => false,
         ],
         SWAC_TAX_GENERIC => [
-            'singular' => __('Generic Flag', 'woocommerce-whatsapp-commerce'),
-            'plural' => __('Generic Flags', 'woocommerce-whatsapp-commerce'),
+            'singular' => __('Generic Flag', 'fast-commerce-engine'),
+            'plural' => __('Generic Flags', 'fast-commerce-engine'),
             'slug' => 'generic',
             'public' => true,
             'hierarchical' => true,
@@ -65,12 +65,12 @@ add_action('init', function () {
         $labels = [
             'name' => $config['plural'],
             'singular_name' => $config['singular'],
-            'search_items' => sprintf(__('Search %s', 'woocommerce-whatsapp-commerce'), $config['plural']),
-            'all_items' => sprintf(__('All %s', 'woocommerce-whatsapp-commerce'), $config['plural']),
-            'edit_item' => sprintf(__('Edit %s', 'woocommerce-whatsapp-commerce'), $config['singular']),
-            'update_item' => sprintf(__('Update %s', 'woocommerce-whatsapp-commerce'), $config['singular']),
-            'add_new_item' => sprintf(__('Add New %s', 'woocommerce-whatsapp-commerce'), $config['singular']),
-            'new_item_name' => sprintf(__('New %s Name', 'woocommerce-whatsapp-commerce'), $config['singular']),
+            'search_items' => sprintf(__('Search %s', 'fast-commerce-engine'), $config['plural']),
+            'all_items' => sprintf(__('All %s', 'fast-commerce-engine'), $config['plural']),
+            'edit_item' => sprintf(__('Edit %s', 'fast-commerce-engine'), $config['singular']),
+            'update_item' => sprintf(__('Update %s', 'fast-commerce-engine'), $config['singular']),
+            'add_new_item' => sprintf(__('Add New %s', 'fast-commerce-engine'), $config['singular']),
+            'new_item_name' => sprintf(__('New %s Name', 'fast-commerce-engine'), $config['singular']),
             'menu_name' => $config['plural'],
         ];
 

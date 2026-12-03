@@ -203,7 +203,7 @@ if (!function_exists('swac_get_oos_inquiry_url')) {
         $sku = $product->get_sku() ? ' (SKU: ' . $product->get_sku() . ')' : '';
         $msg = sprintf(
             /* translators: 1: Store name, 2: Product name, 3: Product SKU */
-            __('Hi %1$s, I am inquiring about %2$s%3$s. When will it be back in stock?', 'woocommerce-whatsapp-commerce'),
+            __('Hi %1$s, I am inquiring about %2$s%3$s. When will it be back in stock?', 'fast-commerce-engine'),
             $store_name,
             $product->get_name(),
             $sku

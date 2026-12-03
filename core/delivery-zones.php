@@ -35,17 +35,17 @@ if (!function_exists('swac_get_delivery_zones')) {
             'gated' => (bool)$is_gated, // Default: Open Mode unless SWAC_DELIVERY_GATED is true.
             'zones' => [
                 'standard' => [
-                    'label' => __('Standard Delivery', 'woocommerce-whatsapp-commerce'),
-                    'badge_text' => __('✓ Delivery Available', 'woocommerce-whatsapp-commerce'),
+                    'label' => __('Standard Delivery', 'fast-commerce-engine'),
+                    'badge_text' => __('✓ Delivery Available', 'fast-commerce-engine'),
                     'status_class' => 'swac-pin-success',
                     'allow_order' => true,
                     'pincodes' => [], // Associative array of ['postal_code' => 'Area Name']
                 ],
             ],
             'messages' => [
-                'available' => __('✓ Delivery is available to your location', 'woocommerce-whatsapp-commerce'),
-                'unsupported' => __('⚠️ We do not deliver to this location yet.', 'woocommerce-whatsapp-commerce'),
-                'invalid' => __('Please enter a valid postal code.', 'woocommerce-whatsapp-commerce'),
+                'available' => __('✓ Delivery is available to your location', 'fast-commerce-engine'),
+                'unsupported' => __('⚠️ We do not deliver to this location yet.', 'fast-commerce-engine'),
+                'invalid' => __('Please enter a valid postal code.', 'fast-commerce-engine'),
             ],
         ];
 

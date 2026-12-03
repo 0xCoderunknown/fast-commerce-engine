@@ -25,10 +25,10 @@ if (!function_exists('swac_request_item_shortcode')) {
     {
         $cfg = swac_get_config();
         $parsed = shortcode_atts([
-            'title' => __('Request an Unlisted Item', 'woocommerce-whatsapp-commerce'),
-            'subtitle' => __('Can\'t find what you\'re looking for? Share the details below and we\'ll check availability on WhatsApp.', 'woocommerce-whatsapp-commerce'),
-            'item_label' => __('Item Name & Details', 'woocommerce-whatsapp-commerce'),
-            'placeholder' => __('e.g. Brand name, pack size, or quantity...', 'woocommerce-whatsapp-commerce'),
+            'title' => __('Request an Unlisted Item', 'fast-commerce-engine'),
+            'subtitle' => __('Can\'t find what you\'re looking for? Share the details below and we\'ll check availability on WhatsApp.', 'fast-commerce-engine'),
+            'item_label' => __('Item Name & Details', 'fast-commerce-engine'),
+            'placeholder' => __('e.g. Brand name, pack size, or quantity...', 'fast-commerce-engine'),
         ], $atts, 'swac_request_item');
 
         if (file_exists(SWAC_PATH . 'assets/css/request-form.css')) {
@@ -68,25 +68,25 @@ if (!function_exists('swac_request_item_shortcode')) {
 
                     <div class="swac-rf-field">
                         <label for="swac-rf-name">
-                            <?php echo esc_html__('Your Name', 'woocommerce-whatsapp-commerce'); ?>
-                            <span class="swac-rf-opt"><?php echo esc_html__('(optional)', 'woocommerce-whatsapp-commerce'); ?></span>
+                            <?php echo esc_html__('Your Name', 'fast-commerce-engine'); ?>
+                            <span class="swac-rf-opt"><?php echo esc_html__('(optional)', 'fast-commerce-engine'); ?></span>
                         </label>
-                        <input type="text" id="swac-rf-name" name="swac_rf_name" autocomplete="name" placeholder="<?php echo esc_attr__('e.g. Alex Smith', 'woocommerce-whatsapp-commerce'); ?>">
+                        <input type="text" id="swac-rf-name" name="swac_rf_name" autocomplete="name" placeholder="<?php echo esc_attr__('e.g. Alex Smith', 'fast-commerce-engine'); ?>">
                     </div>
 
                     <div class="swac-rf-field">
                         <label for="swac-rf-phone">
-                            <?php echo esc_html__('Phone Number', 'woocommerce-whatsapp-commerce'); ?> <span class="swac-rf-req" aria-hidden="true">*</span>
+                            <?php echo esc_html__('Phone Number', 'fast-commerce-engine'); ?> <span class="swac-rf-req" aria-hidden="true">*</span>
                         </label>
-                        <input type="tel" id="swac-rf-phone" name="swac_rf_phone" autocomplete="tel" inputmode="tel" placeholder="<?php echo esc_attr__('Mobile / WhatsApp number', 'woocommerce-whatsapp-commerce'); ?>">
+                        <input type="tel" id="swac-rf-phone" name="swac_rf_phone" autocomplete="tel" inputmode="tel" placeholder="<?php echo esc_attr__('Mobile / WhatsApp number', 'fast-commerce-engine'); ?>">
                         <p class="swac-rf-err" id="swac-rf-phone-err" role="alert"></p>
                     </div>
 
                     <div class="swac-rf-field">
                         <label for="swac-rf-pincode">
-                            <?php echo esc_html__('Delivery Postal Code', 'woocommerce-whatsapp-commerce') . esc_html($city_suffix); ?> <span class="swac-rf-req" aria-hidden="true">*</span>
+                            <?php echo esc_html__('Delivery Postal Code', 'fast-commerce-engine') . esc_html($city_suffix); ?> <span class="swac-rf-req" aria-hidden="true">*</span>
                         </label>
-                        <input type="text" id="swac-rf-pincode" name="swac_rf_pincode" autocomplete="postal-code" maxlength="10" placeholder="<?php echo esc_attr__('e.g. 400001', 'woocommerce-whatsapp-commerce'); ?>">
+                        <input type="text" id="swac-rf-pincode" name="swac_rf_pincode" autocomplete="postal-code" maxlength="10" placeholder="<?php echo esc_attr__('e.g. 400001', 'fast-commerce-engine'); ?>">
                         <p class="swac-rf-err" id="swac-rf-pincode-err" role="alert"></p>
                     </div>
 
@@ -100,20 +100,20 @@ if (!function_exists('swac_request_item_shortcode')) {
 
                     <div class="swac-rf-field">
                         <label for="swac-rf-notes">
-                            <?php echo esc_html__('Additional Notes', 'woocommerce-whatsapp-commerce'); ?>
-                            <span class="swac-rf-opt"><?php echo esc_html__('(optional)', 'woocommerce-whatsapp-commerce'); ?></span>
+                            <?php echo esc_html__('Additional Notes', 'fast-commerce-engine'); ?>
+                            <span class="swac-rf-opt"><?php echo esc_html__('(optional)', 'fast-commerce-engine'); ?></span>
                         </label>
-                        <input type="text" id="swac-rf-notes" name="swac_rf_notes" placeholder="<?php echo esc_attr__('Preferred brand, urgency, etc.', 'woocommerce-whatsapp-commerce'); ?>">
+                        <input type="text" id="swac-rf-notes" name="swac_rf_notes" placeholder="<?php echo esc_attr__('Preferred brand, urgency, etc.', 'fast-commerce-engine'); ?>">
                     </div>
 
                     <button type="submit" id="swac-rf-submit" class="swac-rf-submit">
-                        <?php echo esc_html__('Send Request on WhatsApp', 'woocommerce-whatsapp-commerce'); ?>
+                        <?php echo esc_html__('Send Request on WhatsApp', 'fast-commerce-engine'); ?>
                     </button>
                 </form>
 
                 <div id="swac-rf-success" class="swac-rf-success" hidden role="status" aria-live="polite">
-                    <strong><?php echo esc_html__('WhatsApp is opening with your request.', 'woocommerce-whatsapp-commerce'); ?></strong>
-                    <span><?php echo esc_html__('Please send the pre-filled message in WhatsApp (you can also attach a photo there if needed).', 'woocommerce-whatsapp-commerce'); ?></span>
+                    <strong><?php echo esc_html__('WhatsApp is opening with your request.', 'fast-commerce-engine'); ?></strong>
+                    <span><?php echo esc_html__('Please send the pre-filled message in WhatsApp (you can also attach a photo there if needed).', 'fast-commerce-engine'); ?></span>
                 </div>
             </div>
         </div>

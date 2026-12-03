@@ -9,6 +9,14 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Plugin Slug & Text Domain**: Renamed main plugin file to `fast-commerce-engine.php` and updated slug/text domain references from `woocommerce-whatsapp-commerce` to `fast-commerce-engine`.
+- **Documentation Structure**: Trimmed `README.md` to link to `docs/architecture.md` and moved `BACKLOG.md`, `CONTRIBUTING.md`, and `SECURITY.md` into `docs/`.
+
+---
+
 ## [1.1.0] — 30-11-2026
 
 ### Added
@@ -82,7 +90,7 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 ### Changed
 - Standardized baseline requirement to **PHP 8.2+** and **WooCommerce 8.0+** (tested up to 11.1).
 - Declared full compatibility with WooCommerce High-Performance Order Storage (HPOS / `custom_order_tables`) and Cart/Checkout Blocks (`cart_checkout_blocks`).
-- Standardized text domain and function namespacing across the entire codebase to `woocommerce-whatsapp-commerce` and `swac_*`.
+- Standardized text domain and function namespacing across the entire codebase to `fast-commerce-engine` and `swac_*`.
 - Decoupled client frontend engine into high-performance, zero-dependency ES modules: `delivery-engine.js`, `cart-math.js`, `order-serializer.js`, `drawer-ui.js`, `instant-search.js`, and `wa_cart.js`.
 - Modernized script loading with WordPress 6.3+ `defer` strategy in footer.
 - Optimized options loading with explicit `autoload = false` on heavy directories and tokens to prevent `wp_load_alloptions` cache bloat.

@@ -1,8 +1,8 @@
 /**
  * 📦 RELEASE PACKAGER (0-Dependency)
  *
- * Copies production plugin files into build/woocommerce-whatsapp-commerce/
- * and packages build/woocommerce-whatsapp-commerce.zip for 1-click WordPress upload.
+ * Copies production plugin files into build/fast-commerce-engine/
+ * and packages build/fast-commerce-engine.zip for 1-click WordPress upload.
  *
  * Usage: npm run build
  */
@@ -12,13 +12,13 @@ const { execSync } = require('child_process');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const BUILD_DIR = path.join(ROOT_DIR, 'build');
-const PLUGIN_SLUG = 'woocommerce-whatsapp-commerce';
+const PLUGIN_SLUG = 'fast-commerce-engine';
 const STAGE_DIR = path.join(BUILD_DIR, PLUGIN_SLUG);
 const ZIP_PATH = path.join(BUILD_DIR, `${PLUGIN_SLUG}.zip`);
 
 const INCLUDE_DIRS = ['assets', 'backend', 'core', 'frontend', 'integrations', 'modules'];
 const INCLUDE_FILES = [
-    'woocommerce-whatsapp-commerce.php',
+    'fast-commerce-engine.php',
     'features.php',
     'uninstall.php',
     'README.md',

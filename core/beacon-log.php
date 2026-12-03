@@ -180,30 +180,30 @@ if (!function_exists('swac_render_beacon_logs_tab')) {
             <p style="margin:0;">
                 <?php
                 echo !empty($cfg['beacon_log_enabled'])
-                    ? esc_html__('Status: Active — capturing lightweight WhatsApp click beacons.', 'woocommerce-whatsapp-commerce')
-                    : esc_html__('Status: Inactive — enable "Lost WhatsApp Send Beacon Log" under Store & Delivery Settings.', 'woocommerce-whatsapp-commerce');
+                    ? esc_html__('Status: Active — capturing lightweight WhatsApp click beacons.', 'fast-commerce-engine')
+                    : esc_html__('Status: Inactive — enable "Lost WhatsApp Send Beacon Log" under Store & Delivery Settings.', 'fast-commerce-engine');
                 ?>
             </p>
             <?php if (!empty($rows)) : ?>
                 <form method="post" style="margin:0;">
                     <?php wp_nonce_field('swac_clear_beacon_logs_nonce'); ?>
                     <input type="hidden" name="swac_action" value="clear_beacon_logs">
-                    <?php submit_button(__('Clear All Logs', 'woocommerce-whatsapp-commerce'), 'delete', 'submit', false); ?>
+                    <?php submit_button(__('Clear All Logs', 'fast-commerce-engine'), 'delete', 'submit', false); ?>
                 </form>
             <?php endif; ?>
         </div>
 
         <?php if (empty($rows)) : ?>
-            <div class="notice notice-info inline"><p><?php echo esc_html__('No WhatsApp beacon logs recorded yet.', 'woocommerce-whatsapp-commerce'); ?></p></div>
+            <div class="notice notice-info inline"><p><?php echo esc_html__('No WhatsApp beacon logs recorded yet.', 'fast-commerce-engine'); ?></p></div>
         <?php else : ?>
             <table class="widefat fixed striped" style="max-width:960px;">
                 <thead>
                     <tr>
-                        <th style="width:140px;"><?php echo esc_html__('Time', 'woocommerce-whatsapp-commerce'); ?></th>
-                        <th style="width:150px;"><?php echo esc_html__('Customer', 'woocommerce-whatsapp-commerce'); ?></th>
-                        <th style="width:140px;"><?php echo esc_html__('Location', 'woocommerce-whatsapp-commerce'); ?></th>
-                        <th><?php echo esc_html__('Cart Summary', 'woocommerce-whatsapp-commerce'); ?></th>
-                        <th style="width:100px;"><?php echo esc_html__('Total', 'woocommerce-whatsapp-commerce'); ?></th>
+                        <th style="width:140px;"><?php echo esc_html__('Time', 'fast-commerce-engine'); ?></th>
+                        <th style="width:150px;"><?php echo esc_html__('Customer', 'fast-commerce-engine'); ?></th>
+                        <th style="width:140px;"><?php echo esc_html__('Location', 'fast-commerce-engine'); ?></th>
+                        <th><?php echo esc_html__('Cart Summary', 'fast-commerce-engine'); ?></th>
+                        <th style="width:100px;"><?php echo esc_html__('Total', 'fast-commerce-engine'); ?></th>
                     </tr>
                 </thead>
                 <tbody>

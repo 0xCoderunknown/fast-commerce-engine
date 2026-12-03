@@ -21,7 +21,7 @@ Standard WooCommerce is engineered around stateful server sessions:
 
 ## 2. The Zero-Session Lockdown Solution
 
-`woocommerce-whatsapp-commerce` completely eliminates server-side session management:
+`fast-commerce-engine` completely eliminates server-side session management:
 
 ### 2.1. Session Stubbing (`SWAC_Null_Session_Handler`)
 
