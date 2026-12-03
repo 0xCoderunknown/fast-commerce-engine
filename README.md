@@ -1,4 +1,6 @@
-# Stateless WhatsApp Commerce for WooCommerce
+# Fast Commerce Engine
+
+> Stateless WhatsApp Commerce for WooCommerce
 
 [![License: GPL v2+](https://img.shields.io/badge/License-GPL%20v2%2B-blue.svg)](LICENSE)
 [![WooCommerce: 8.0 - 11.1](https://img.shields.io/badge/WooCommerce-8.0%20--%2011.1-purple.svg)](https://woocommerce.com/)
@@ -13,7 +15,7 @@
 > [!WARNING]
 > **Important: Store Behavior Notice Upon Activation**
 >
-> Activating Stateless WhatsApp Commerce intentionally modifies and disables standard WooCommerce checkout and session behavior to enable full-page static caching and direct WhatsApp order capture:
+> Activating Fast Commerce Engine intentionally modifies and disables standard WooCommerce checkout and session behavior to enable full-page static caching and direct WhatsApp order capture:
 > - **Page Redirections**: Standard `/cart/`, `/checkout/`, and `/my-account/` URLs are intercepted and 302-redirected to the homepage (`home_url('/')`). WooCommerce registration and password reset actions are similarly redirected for guests.
 > - **Zero Server Sessions & Guest Cookies**: Native WooCommerce session handling is replaced with `SWAC_Null_Session_Handler`, keeping `wp_woocommerce_sessions` completely empty. Non-admin guest commerce cookies (`woocommerce_set_cart_cookies`) are suppressed to keep pages static-cache friendly.
 > - **Cart Fragments Suppressed**: Background AJAX cart fragments (`?wc-ajax=get_refreshed_fragments`, `apply_coupon`, `update_order_review`) are intercepted and disabled with HTTP 403.
@@ -30,7 +32,7 @@
 
 ## 💡 What This Plugin Does (and Who It Is For)
 
-**Stateless WhatsApp Commerce** transforms WooCommerce from a stateful, database-heavy checkout platform into a **zero-session, static-cache-friendly product catalog with a client-side WhatsApp commerce engine**.
+**Fast Commerce Engine** transforms WooCommerce from a stateful, database-heavy checkout platform into a **zero-session, static-cache-friendly product catalog with a client-side WhatsApp commerce engine**.
 
 ### Who It Is For:
 - **Local Retailers & FMCG Merchants**: Cloud kitchens, bakeries, grocers, boutiques, and pharmacies serving local delivery territories with residential address validation, minimum order thresholds, and time-sensitive delivery cutoff timers.
@@ -51,7 +53,7 @@ To set proper operational expectations, store owners should note what this plugi
 
 ## 📊 Operational Comparison
 
-| Metric / Behavior | Standard WooCommerce | Stateless WhatsApp Commerce |
+| Metric / Behavior | Standard WooCommerce | Fast Commerce Engine |
 |:---|:---|:---|
 | **Full-Page Cache Hits** | Frequently bypassed by guest cookies & cart fragments | **Static Cache-Friendly** (pages servable without PHP execution on cache hits) |
 | **Database Session Writes** | 1 row per guest session in `wp_woocommerce_sessions` | **0 Database Writes** (cart state lives in browser `localStorage`) |
@@ -78,7 +80,7 @@ To set proper operational expectations, store owners should note what this plugi
 
 ## 🎨 Theme & Page Builder Compatibility
 
-Stateless WhatsApp Commerce is designed to work alongside standard WordPress themes and visual page builders without overriding theme template files:
+Fast Commerce Engine is designed to work alongside standard WordPress themes and visual page builders without overriding theme template files:
 
 - **Theme Agnostic**: Leaves site layouts, typography, headers, and archive loops untouched.
 - **Page Builder Tested**: Compatible with **Elementor**, **Bricks**, **Divi**, **Oxygen**, **Beaver Builder**, and **WordPress Block Themes** (Full Site Editing).
@@ -87,6 +89,18 @@ Stateless WhatsApp Commerce is designed to work alongside standard WordPress the
   - **Loop Cards**: Hooks into `woocommerce_loop_add_to_cart_link` to route clicks into client-side cart actions.
   - **Single Product Pages**: Intercepts `form.cart` submission (`.single_add_to_cart_button`) directly via vanilla JS (`preventDefault`), adding items immediately to `localStorage` without page reloads.
   - **Custom Builder Layouts**: Drop in the dedicated `[swac_action_row]` shortcode for built-in quantity steppers and WhatsApp ordering buttons.
+
+---
+
+## 📦 Installation
+
+1. **Via WordPress Admin (ZIP)**:
+   - Download the latest release ZIP (or build locally with `npm run build` → `build/fast-commerce-engine.zip`).
+   - Go to **Plugins → Add New → Upload Plugin**, upload the ZIP, and click **Activate**.
+2. **Via Git / Manual**:
+   - Clone or copy this repository into `wp-content/plugins/fast-commerce-engine/` and activate **Fast Commerce Engine** in **wp-admin → Plugins**.
+3. **Configure**:
+   - Open **WooCommerce → WhatsApp Commerce** in `wp-admin` to set your WhatsApp number, store name, and shipping rules.
 
 ---
 
@@ -170,7 +184,7 @@ define('SWAC_PRIVATE_CATALOG',  false);          // noindex, nofollow, disallow 
 
 ## 🔌 Developer Hooks & Runtime Filters
 
-Stateless WhatsApp Commerce provides clean WordPress filter hooks for dynamic or database-driven overrides:
+Fast Commerce Engine provides clean WordPress filter hooks for dynamic or database-driven overrides:
 
 ### 1. Delivery Zones Registry (`swac_delivery_zones`)
 ```php
@@ -269,7 +283,7 @@ This repository maintains a strict **single source of truth** architecture. Info
 
 ## 🧪 Testing & Verification
 
-Stateless WhatsApp Commerce features an automated test runner combining the Node.js native test runner and a PHP static verification script:
+Fast Commerce Engine features an automated test runner combining the Node.js native test runner and a PHP static verification script:
 
 ```bash
 # Execute the complete automated test suite (Unit tests + PHP invariant linting)
@@ -297,7 +311,7 @@ Contributions are welcome! Please review [docs/CONTRIBUTING.md](docs/CONTRIBUTIN
 
 ## 🔒 Security
 
-If you discover a security vulnerability within Stateless WhatsApp Commerce, please follow our coordinated disclosure policy in [docs/SECURITY.md](docs/SECURITY.md). Please do not disclose vulnerabilities in public GitHub issues.
+If you discover a security vulnerability within Fast Commerce Engine, please follow our coordinated disclosure policy in [docs/SECURITY.md](docs/SECURITY.md). Please do not disclose vulnerabilities in public GitHub issues.
 
 ---
 
@@ -309,4 +323,4 @@ This plugin is an independent open-source project and is not affiliated with, en
 
 ## 📄 License
 
-Stateless WhatsApp Commerce for WooCommerce is licensed under the [GNU General Public License v2.0 or later](LICENSE).
+Fast Commerce Engine is licensed under the [GNU General Public License v2.0 or later](LICENSE).

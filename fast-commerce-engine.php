@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Stateless WhatsApp Commerce for WooCommerce
+ * Plugin Name: Fast Commerce Engine
  * Description: Zero-session catalog lockdown and client-side WhatsApp commerce engine for WooCommerce. Serving dynamic catalogs from full-page static cache.
  * Version: 1.1.0
  * Author: 0xCoderunknown
