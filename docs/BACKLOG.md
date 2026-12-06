@@ -1,7 +1,7 @@
 # Product & Engineering Backlog — Stateless WhatsApp Commerce
 
 > Tracks open roadmap items and future engineering improvements for `fast-commerce-engine`.
-> Completed items are archived in [CHANGELOG.md](CHANGELOG.md).
+> Completed items are archived in [CHANGELOG.md](../CHANGELOG.md).
 
 ---
 

@@ -21,6 +21,11 @@
 
     const safeWindow = (typeof window !== 'undefined') ? window : (typeof globalThis !== 'undefined' ? globalThis : {});
     const safeDoc = (typeof document !== 'undefined') ? document : null;
+    function warnStorageError(context, err) {
+        if (safeWindow.SWAC_DEBUG && typeof console !== 'undefined' && console.warn) {
+            console.warn('[swac_cart]', context, err);
+        }
+    }
     const safeStorage = (function () {
         try {
             if (typeof localStorage !== 'undefined') {
@@ -112,6 +117,7 @@
 
             return details;
         } catch (e) {
+            warnStorageError('getCustomerDetails', e);
             return null;
         }
     }
@@ -128,6 +134,7 @@
             safeStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(clean));
             return clean;
         } catch (e) {
+            warnStorageError('saveCustomerDetails', e);
             return details;
         }
     }
@@ -258,6 +265,7 @@
             }
             return [];
         } catch (e) {
+            warnStorageError('getCart', e);
             return [];
         }
     }
@@ -270,6 +278,7 @@
             };
             safeStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (e) {
+            warnStorageError('saveCart', e);
         }
     }
 
@@ -342,7 +351,7 @@
                 timestamp: Date.now()
             }));
         } catch (e) {
-            // Storage quota fallback
+            warnStorageError('saveLastOrder', e);
         }
     }
 
@@ -358,6 +367,7 @@
                 return parsed;
             }
         } catch (e) {
+            warnStorageError('getLastOrder', e);
             return null;
         }
         return null;
@@ -562,7 +572,10 @@
             }
         }
 
-        window.open(url, '_blank', 'noopener,noreferrer');
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win || win.closed || typeof win.closed === 'undefined') {
+            window.location.href = url;
+        }
     }
 
     // ── Cart Interception & Product Page Buttons ──────────────────────────────

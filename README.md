@@ -100,17 +100,17 @@ Fast Commerce Engine is designed to work alongside standard WordPress themes and
 2. **Via Git / Manual**:
    - Clone or copy this repository into `wp-content/plugins/fast-commerce-engine/` and activate **Fast Commerce Engine** in **wp-admin → Plugins**.
 3. **Configure**:
-   - Open **WooCommerce → WhatsApp Commerce** in `wp-admin` to set your WhatsApp number, store name, and shipping rules.
+   - Open **WooCommerce → Fast Commerce** in `wp-admin` to set your WhatsApp number, store name, and shipping rules.
 
 ---
 
 ## ⚙️ Configuration Walkthrough
 
-Store owners can configure everything without code under **WooCommerce → WhatsApp Commerce** in `wp-admin` (Settings, Beacon Logs, and Search Index tools). Saved database options automatically override the PHP constant defaults in:
+Store owners can configure everything without code under **WooCommerce → Fast Commerce** in `wp-admin` (Settings, Beacon Logs, and Search Index tools). Saved database options automatically override the PHP constant defaults in:
 
 ```text
 fast-commerce-engine/
-  ├── backend/settings-page.php  ← No-code wp-admin UI (WooCommerce → WhatsApp Commerce)
+  ├── backend/settings-page.php  ← No-code wp-admin UI (WooCommerce → Fast Commerce)
   ├── core/config.php            ← Default store constants (phone, name, shipping, limits)
   └── features.php               ← Feature toggles (modules, lockdown groups, cleanups)
 ```

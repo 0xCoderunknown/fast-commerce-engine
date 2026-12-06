@@ -26,8 +26,8 @@ if (!function_exists('swac_register_admin_settings_menu')) {
     {
         add_submenu_page(
             'woocommerce',
-            __('WhatsApp Commerce', 'fast-commerce-engine'),
-            __('WhatsApp Commerce', 'fast-commerce-engine'),
+            __('Fast Commerce', 'fast-commerce-engine'),
+            __('Fast Commerce', 'fast-commerce-engine'),
             'manage_woocommerce',
             'swac-settings',
             'swac_render_settings_page'
@@ -186,7 +186,7 @@ if (!function_exists('swac_render_settings_page')) {
             : (string)$cfg['always_free_shipping_postal_codes'];
         ?>
         <div class="wrap">
-            <h1><?php echo esc_html__('Stateless WhatsApp Commerce', 'fast-commerce-engine'); ?> <span style="font-size:13px; color:#64748b; font-weight:400;">v<?php echo esc_html(SWAC_VERSION); ?></span></h1>
+            <h1><?php echo esc_html__('Fast Commerce Engine', 'fast-commerce-engine'); ?> <span style="font-size:13px; color:#64748b; font-weight:400;">v<?php echo esc_html(SWAC_VERSION); ?></span></h1>
 
             <?php if ($msg === 'index_rebuilt') : ?>
                 <div class="notice notice-success is-dismissible"><p><?php echo esc_html__('Instant search JSON index rebuilt successfully.', 'fast-commerce-engine'); ?></p></div>

@@ -9,11 +9,13 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 
 ---
 
-## [Unreleased]
+## [1.1.1] — 06-12-2026
 
 ### Changed
 - **Plugin Slug & Text Domain**: Renamed main plugin file to `fast-commerce-engine.php` and updated slug/text domain references from `woocommerce-whatsapp-commerce` to `fast-commerce-engine`.
-- **Documentation Structure**: Trimmed `README.md` to link to `docs/architecture.md` and moved `BACKLOG.md`, `CONTRIBUTING.md`, and `SECURITY.md` into `docs/`.
+- **Admin Menu & Heading**: Aligned wp-admin submenu (`WooCommerce → Fast Commerce`) and settings page heading (`Fast Commerce Engine`) in `backend/settings-page.php` and `README.md`.
+- **Storage Error Observability**: Added `SWAC_DEBUG`-gated `warnStorageError` logging to `localStorage` `catch` blocks in `assets/js/wa_cart.js`.
+- **Documentation Structure**: Trimmed `README.md` to link to `docs/architecture.md`, added an **Installation** section, and moved `BACKLOG.md`, `CONTRIBUTING.md`, and `SECURITY.md` into `docs/`.
 
 ---
 
