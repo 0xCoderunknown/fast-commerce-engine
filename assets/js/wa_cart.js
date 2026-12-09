@@ -189,6 +189,10 @@
             isAdmin: Boolean(wa.is_admin),
             maxCartItems: parseInt(wa.max_cart_items, 10) || 10,
             maxQtyPerItem: parseInt(wa.max_qty_per_item, 10) || 10,
+            enable_repeat_order: wa.enable_repeat_order !== false,
+            beacon_log_enabled: Boolean(wa.beacon_log_enabled),
+            rest_url: wa.rest_url || '',
+            cutoff_hour: (typeof wa.cutoff_hour === 'number') ? wa.cutoff_hour : 12,
             prescriptionNoteEnabled: isPrescriptionNoteEnabled,
             prescriptionNote: prescriptionNote,
             loyalty: {
@@ -550,9 +554,9 @@
                         id: item.id,
                         name: item.name,
                         qty: item.qty,
-                        price: item.price
+                        price: parseFloat(item.salePrice) || parseFloat(String(item.price || '').replace(/[^0-9.]/g, '')) || 0
                     })),
-                    total: totals.grandTotal,
+                    total: totals.amountPayable,
                     customer: deliveryDetails
                 });
                 const beaconEndpoint = String(CONFIG.rest_url).replace(/\/?$/, '/') + 'swac/v1/beacon-log';

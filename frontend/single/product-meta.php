@@ -143,7 +143,7 @@ if (!function_exists('swac_action_row_shortcode')) {
             );
         }
 
-        $price = $product->get_price() ? strip_tags((string)wc_price($product->get_price())) : '';
+        $price = $product->get_price() ? html_entity_decode(strip_tags((string)wc_price($product->get_price())), ENT_QUOTES, 'UTF-8') : '';
         $mrp = (float)$product->get_regular_price();
         $sale_price = (float)$product->get_price();
         $is_rx = (bool)apply_filters('swac_product_is_rx', false, $product);
@@ -205,7 +205,7 @@ add_action('woocommerce_before_add_to_cart_button', function () {
     }
 
     $price = $product->get_price() ? wc_price($product->get_price()) : '';
-    $price_plain = strip_tags((string)$price);
+    $price_plain = html_entity_decode(strip_tags((string)$price), ENT_QUOTES, 'UTF-8');
 
     $mrp = (float)$product->get_regular_price();
     $sale_price = (float)$product->get_sale_price();

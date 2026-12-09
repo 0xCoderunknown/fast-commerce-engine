@@ -45,8 +45,8 @@
             if (pinVal.length < 4) {
                 setErr(pinEl, pinErr, 'Please enter a valid delivery postal code.');
                 valid = false;
-            } else if (window.swacDeliveryEngine && typeof window.swacDeliveryEngine.evaluateDeliveryZone === 'function' && window.swacZones) {
-                const zoneRes = window.swacDeliveryEngine.evaluateDeliveryZone(pinVal, window.swacZones);
+            } else if (window.swacDelivery && typeof window.swacDelivery.evaluateDeliveryZone === 'function' && window.swacZones) {
+                const zoneRes = window.swacDelivery.evaluateDeliveryZone(pinVal, window.swacZones);
                 if (zoneRes && !zoneRes.allowOrder) {
                     setErr(pinEl, pinErr, zoneRes.message || 'Delivery is not available at this postal code.');
                     valid = false;

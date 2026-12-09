@@ -76,7 +76,7 @@ add_action('manage_product_posts_custom_column', function ($column, $post_id) {
 
     if (function_exists('swac_calculate_price_data')) {
         $price_data = swac_calculate_price_data($product);
-        $discount_percent = $price_data['discount_percent'];
+        $discount_percent = (int)($price_data['discount_percentage'] ?? 0);
     }
 
     if ($discount_percent <= 0 && $product->is_type('variable') && $product->is_on_sale()) {

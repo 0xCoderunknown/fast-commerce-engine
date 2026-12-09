@@ -50,7 +50,7 @@ add_filter('woocommerce_loop_add_to_cart_link', function ($button_html, $product
         );
     }
 
-    $price = $product->get_price() ? strip_tags((string)wc_price($product->get_price())) : '';
+    $price = $product->get_price() ? html_entity_decode(strip_tags((string)wc_price($product->get_price())), ENT_QUOTES, 'UTF-8') : '';
     $name = $product->get_name();
     $url = $product->get_permalink();
     $product_id = $product->get_id();

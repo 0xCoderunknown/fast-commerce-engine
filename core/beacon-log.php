@@ -99,14 +99,14 @@ if (!function_exists('swac_handle_beacon_log_rest')) {
         swac_maybe_create_beacon_table();
 
         $customer = is_array($data['customer'] ?? null) ? $data['customer'] : [];
-        $customer_name = substr(sanitize_text_field((string)($customer['name'] ?? '')), 0, 120);
-        $pincode = substr(sanitize_text_field((string)($customer['pincode'] ?? '')), 0, 20);
-        $area = substr(sanitize_text_field((string)($customer['area'] ?? '')), 0, 120);
+        $customer_name = mb_substr(sanitize_text_field((string)($customer['name'] ?? '')), 0, 120, 'UTF-8');
+        $pincode = mb_substr(sanitize_text_field((string)($customer['pincode'] ?? '')), 0, 20, 'UTF-8');
+        $area = mb_substr(sanitize_text_field((string)($customer['area'] ?? '')), 0, 120, 'UTF-8');
         $address_parts = array_filter([
             sanitize_text_field((string)($customer['address'] ?? '')),
             sanitize_text_field((string)($customer['landmark'] ?? '')),
         ]);
-        $address = substr(implode(', ', $address_parts), 0, 500);
+        $address = mb_substr(implode(', ', $address_parts), 0, 500, 'UTF-8');
 
         $summary_lines = [];
         $items_count = 0;

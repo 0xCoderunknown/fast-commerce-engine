@@ -157,15 +157,16 @@
         const day = istDate.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
         const hour = istDate.getUTCHours(); // 0 to 23
 
+        const cutoffHour = (typeof cfg.cutoffHour === 'number') ? cfg.cutoffHour : ((typeof cfg.cutoff_hour === 'number') ? cfg.cutoff_hour : 12);
         const msgs = cfg.cutoffMessages || cfg.cutoff_messages || {};
         const msgMorning = msgs.morning || 'Order before 12 noon for same-day delivery';
 
-        // 1. Weekend Window: Saturday 12:00 PM to Sunday 11:59:59 PM
-        if (day === 0 || (day === 6 && hour >= 12)) {
+        // 1. Weekend Window: Saturday cutoff to Sunday 11:59:59 PM
+        if (day === 0 || (day === 6 && hour >= cutoffHour)) {
             return `Order now to get it by Monday (${getKolkataFormattedDate(istDate, day === 0 ? 1 : 2)})`;
         }
-        // 2. Morning Cutoff Window: Monday through Saturday, 12:00 AM to 11:59:59 AM
-        if (hour < 12) {
+        // 2. Morning Cutoff Window: Monday through Saturday, before cutoffHour
+        if (hour < cutoffHour) {
             return msgMorning;
         }
         // 3. Weekday Afternoon/Evening: Monday through Friday, 12:00 PM to 11:59:59 PM
@@ -191,10 +192,12 @@
         const day = istDate.getUTCDay();
         const hour = istDate.getUTCHours();
 
-        if (day === 0 || (day === 6 && hour >= 12)) {
+        const cutoffHour = (typeof cfg.cutoffHour === 'number') ? cfg.cutoffHour : ((typeof cfg.cutoff_hour === 'number') ? cfg.cutoff_hour : 12);
+
+        if (day === 0 || (day === 6 && hour >= cutoffHour)) {
             return `Monday (${getKolkataFormattedDate(istDate, day === 0 ? 1 : 2)})`;
         }
-        if (hour < 12) {
+        if (hour < cutoffHour) {
             return 'Today (Same-day)';
         }
         return `Tomorrow (${getKolkataFormattedDate(istDate, 1)})`;

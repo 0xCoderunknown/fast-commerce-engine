@@ -9,6 +9,19 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 
 ---
 
+## [1.1.2] — 09-12-2026
+
+### Fixed
+- **Admin Discount Badge (`backend/product-editor.php`)**: Fixed undefined array key `'discount_percent'` lookup by reading `'discount_percentage'` from `swac_calculate_price_data()`.
+- **Search Index Rebuild Action (`backend/settings-page.php`)**: Wired the "Rebuild Search Index Now" button to `swac_build_search_index(true)` instead of the non-existent `swac_rebuild_search_index()`.
+- **WhatsApp Beacon Log Telemetry (`assets/js/wa_cart.js`, `core/beacon-log.php`)**: Populated `beacon_log_enabled`, `rest_url`, `enable_repeat_order`, and `cutoff_hour` in client `CONFIG`, switched beacon total from `undefined` (`grandTotal`) to `totals.amountPayable`, sent numeric item prices instead of formatted currency strings, and used UTF-8-safe `mb_substr()` truncation in PHP.
+- **Request Form Delivery Zone Gate (`assets/js/request-form.js`)**: Fixed namespace reference from `window.swacDeliveryEngine` to `window.swacDelivery` so postal code gating executes on `[swac_request_item]`.
+- **Client Cutoff Hour (`assets/js/delivery-engine.js`)**: Honored configured `cutoff_hour` / `cutoffHour` (default `12`) in `getKolkataDeliveryCutoffMessage()` and `getKolkataDeliveryEstimate()`.
+- **Data Attribute Entity Encoding (`frontend/archive/archive-loop.php`, `frontend/single/product-meta.php`)**: Decoded HTML entities from `wc_price()` before `esc_attr()` on `data-product-price`.
+- **Admin Notice Branding (`backend/admin-tools.php`)**: Updated admin notices to display `Fast Commerce Engine`.
+
+---
+
 ## [1.1.1] — 06-12-2026
 
 ### Changed

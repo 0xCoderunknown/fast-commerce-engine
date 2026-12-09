@@ -137,8 +137,8 @@ if (!function_exists('swac_handle_admin_tool_actions')) {
 
         if (isset($_POST['swac_action']) && $_POST['swac_action'] === 'rebuild_search_index') {
             check_admin_referer('swac_rebuild_search_index_nonce');
-            if (function_exists('swac_rebuild_search_index')) {
-                swac_rebuild_search_index();
+            if (function_exists('swac_build_search_index')) {
+                swac_build_search_index(true);
             }
             wp_safe_redirect(add_query_arg([
                 'page' => 'swac-settings',

@@ -113,7 +113,7 @@ add_action('admin_notices', function () {
         ?>
         <div class="notice notice-error is-dismissible">
             <p>
-                <strong><?php esc_html_e('Stateless WhatsApp Commerce', 'fast-commerce-engine'); ?></strong>
+                <strong><?php esc_html_e('Fast Commerce Engine', 'fast-commerce-engine'); ?></strong>
                 <?php esc_html_e('requires WooCommerce to be installed and active.', 'fast-commerce-engine'); ?>
             </p>
         </div>
@@ -130,7 +130,7 @@ add_action('admin_notices', function () {
         ?>
         <div class="notice notice-warning is-dismissible">
             <p>
-                <strong><?php esc_html_e('Stateless WhatsApp Commerce:', 'fast-commerce-engine'); ?></strong>
+                <strong><?php esc_html_e('Fast Commerce Engine:', 'fast-commerce-engine'); ?></strong>
                 <?php esc_html_e('No WhatsApp phone number is configured. Customer ordering links and buttons are currently disabled to prevent broken links. Please set SWAC_PHONE in core/config.php or via the swac_commerce_config filter.', 'fast-commerce-engine'); ?>
             </p>
         </div>
