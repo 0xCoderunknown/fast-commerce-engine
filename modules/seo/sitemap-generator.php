@@ -161,6 +161,48 @@ if (!function_exists('swac_render_sitemap')) {
             }
         }
 
+        // ── 4. Published Pages (Excluding _swac_noindex, front page & WC utility pages) ──
+        $excluded_page_ids = array_filter([
+            (int) get_option('page_on_front', 0),
+            (int) get_option('woocommerce_cart_page_id', 0),
+            (int) get_option('woocommerce_checkout_page_id', 0),
+            (int) get_option('woocommerce_myaccount_page_id', 0),
+        ]);
+        $pages_query = "
+            SELECT p.ID, p.post_modified_gmt, p.post_date_gmt
+            FROM {$wpdb->posts} p
+            LEFT JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = '_swac_noindex')
+            WHERE p.post_type = 'page'
+              AND p.post_status = 'publish'
+              AND (pm.meta_value IS NULL OR pm.meta_value NOT IN ('1', 'true'))
+            ORDER BY p.menu_order ASC, p.post_title ASC
+        ";
+        $pages = $wpdb->get_results($pages_query);
+        if (!empty($pages)) {
+            _prime_post_caches(wp_list_pluck($pages, 'ID'), false, false);
+            foreach ($pages as $page) {
+                if (in_array((int) $page->ID, $excluded_page_ids, true)) {
+                    continue;
+                }
+                $permalink = get_permalink($page->ID);
+                if (!$permalink) {
+                    continue;
+                }
+                $mod_date = !empty($page->post_modified_gmt) && $page->post_modified_gmt !== '0000-00-00 00:00:00'
+                    ? $page->post_modified_gmt
+                    : (!empty($page->post_date_gmt) && $page->post_date_gmt !== '0000-00-00 00:00:00' ? $page->post_date_gmt : '');
+                $ts = !empty($mod_date) ? strtotime($mod_date . ' UTC') : false;
+                $lastmod = gmdate('Y-m-d\TH:i:s+00:00', $ts !== false ? $ts : time());
+
+                echo '  <url>' . "\n";
+                echo '    <loc>' . esc_url($permalink) . '</loc>' . "\n";
+                echo '    <lastmod>' . esc_html($lastmod) . '</lastmod>' . "\n";
+                echo '    <changefreq>monthly</changefreq>' . "\n";
+                echo '    <priority>0.5</priority>' . "\n";
+                echo '  </url>' . "\n";
+            }
+        }
+
         echo '</urlset>';
         exit;
     }

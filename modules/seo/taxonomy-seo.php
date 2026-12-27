@@ -44,7 +44,15 @@ if (!function_exists('swac_seo_get_taxonomy_title')) {
                 : sprintf('%s | %s', $term_name, $store_name);
 
             if (mb_strlen($formatted_title) > 60) {
-                return mb_substr($formatted_title, 0, 57) . '...';
+                $short_title = sprintf('%s | %s', $term_name, $store_name);
+                if (mb_strlen($short_title) <= 60) {
+                    return $short_title;
+                }
+                $max_term = max(12, 57 - mb_strlen(' | ' . $store_name));
+                $cut = mb_substr($term_name, 0, $max_term);
+                $space = mb_strrpos($cut, ' ');
+                $trimmed = ($space !== false && $space > 12) ? mb_substr($cut, 0, $space) : $cut;
+                return rtrim($trimmed, " ,.-") . '... | ' . $store_name;
             }
             return $formatted_title;
         }
@@ -110,12 +118,86 @@ add_action('wp_head', function () {
     $description = swac_seo_get_taxonomy_description();
     $title = swac_seo_get_taxonomy_title();
     $store_name = get_bloginfo('name') ?: 'Store';
+    $term = get_queried_object();
+    $og_url = ($term instanceof WP_Term) ? get_term_link($term) : '';
+    if (is_wp_error($og_url)) {
+        $og_url = '';
+    }
+    $og_image = function_exists('get_site_icon_url') ? (string) get_site_icon_url(512) : '';
 
     if (!empty($description)) {
         echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
         echo '<meta property="og:description" content="' . esc_attr($description) . '">' . "\n";
+        echo '<meta name="twitter:description" content="' . esc_attr($description) . '">' . "\n";
     }
 
+    echo '<meta property="og:type" content="website">' . "\n";
     echo '<meta property="og:title" content="' . esc_attr($title) . '">' . "\n";
     echo '<meta property="og:site_name" content="' . esc_attr($store_name) . '">' . "\n";
+    if (!empty($og_url)) {
+        echo '<meta property="og:url" content="' . esc_url($og_url) . '">' . "\n";
+        $paged = max(1, (int) get_query_var('paged'));
+        $canonical_url = $paged > 1 ? trailingslashit($og_url) . 'page/' . $paged . '/' : $og_url;
+        echo '<link rel="canonical" href="' . esc_url($canonical_url) . '">' . "\n";
+    }
+    echo '<meta name="twitter:card" content="summary">' . "\n";
+    echo '<meta name="twitter:title" content="' . esc_attr($title) . '">' . "\n";
+    if (!empty($og_image)) {
+        echo '<meta property="og:image" content="' . esc_url($og_image) . '">' . "\n";
+        echo '<meta name="twitter:image" content="' . esc_url($og_image) . '">' . "\n";
+    }
 }, 1);
+
+// Emit BreadcrumbList JSON-LD on supported taxonomy archives
+add_action('wp_head', function () {
+    if (!swac_seo_is_supported_taxonomy() || !function_exists('swac_seo_print_jsonld')) {
+        return;
+    }
+
+    $term = get_queried_object();
+    if (!$term instanceof WP_Term || empty($term->term_id) || empty($term->taxonomy)) {
+        return;
+    }
+
+    $items = [
+        [
+            '@type'    => 'ListItem',
+            'position' => 1,
+            'name'     => __('Home', 'fast-commerce-engine'),
+            'item'     => home_url('/'),
+        ],
+    ];
+    $position = 2;
+
+    $ancestor_ids = array_reverse(get_ancestors((int) $term->term_id, $term->taxonomy, 'taxonomy'));
+    foreach ($ancestor_ids as $ancestor_id) {
+        $ancestor = get_term($ancestor_id, $term->taxonomy);
+        if ($ancestor instanceof WP_Term) {
+            $link = get_term_link($ancestor);
+            if (!is_wp_error($link)) {
+                $items[] = [
+                    '@type'    => 'ListItem',
+                    'position' => $position++,
+                    'name'     => $ancestor->name,
+                    'item'     => $link,
+                ];
+            }
+        }
+    }
+
+    $term_link = get_term_link($term);
+    if (!is_wp_error($term_link)) {
+        $items[] = [
+            '@type'    => 'ListItem',
+            'position' => $position,
+            'name'     => $term->name,
+            'item'     => $term_link,
+        ];
+    }
+
+    swac_seo_print_jsonld([
+        '@context'        => 'https://schema.org/',
+        '@type'           => 'BreadcrumbList',
+        'itemListElement' => $items,
+    ]);
+}, 6);

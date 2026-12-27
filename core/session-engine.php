@@ -186,7 +186,6 @@ if (swac_is_lockdown_enabled('session_tuning')) {
     add_filter('wp_sitemaps_enabled', '__return_false');
     add_filter('woocommerce_cancel_unpaid_interval', '__return_zero');
 
-    add_filter('woocommerce_load_cart_on_every_request', '__return_false');
     add_filter('woocommerce_persistent_cart_enabled', '__return_false');
 
     add_action('woocommerce_loaded', 'swac_register_null_session_handler', 5);

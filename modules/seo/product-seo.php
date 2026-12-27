@@ -107,12 +107,19 @@ if (!function_exists('swac_seo_get_custom_title')) {
         }
 
         if (mb_strlen($full_title) > 60) {
-            return mb_substr($full_title, 0, 57) . '...';
+            $max_name = max(12, 57 - mb_strlen(' | ' . $store_name));
+            $cut = mb_substr($product_name, 0, $max_name);
+            $space = mb_strrpos($cut, ' ');
+            $trimmed = ($space !== false && $space > 12) ? mb_substr($cut, 0, $space) : $cut;
+            return rtrim($trimmed, " ,.-") . '... | ' . $store_name;
         }
 
         return $full_title;
     }
 }
+
+// Prevent WooCommerce core from outputting a duplicate Product JSON-LD block.
+add_filter('woocommerce_structured_data_product', '__return_empty_array');
 
 add_filter('pre_get_document_title', 'swac_seo_get_custom_title', 98);
 
@@ -120,6 +127,11 @@ add_filter('pre_get_document_title', 'swac_seo_get_custom_title', 98);
  * Output OpenGraph and Meta tags
  */
 add_action('wp_head', function () {
+    if (is_search()) {
+        echo '<meta name="robots" content="noindex, follow">' . "\n";
+        return;
+    }
+
     if (!function_exists('is_product') || !is_product()) {
         return;
     }
@@ -141,9 +153,13 @@ add_action('wp_head', function () {
     echo '<meta property="og:description" content="' . esc_attr($description) . '">' . "\n";
     echo '<meta property="og:url" content="' . esc_url($permalink) . '">' . "\n";
     echo '<meta property="og:site_name" content="' . esc_attr($store_name) . '">' . "\n";
+    echo '<meta name="twitter:card" content="summary">' . "\n";
+    echo '<meta name="twitter:title" content="' . esc_attr($title) . '">' . "\n";
+    echo '<meta name="twitter:description" content="' . esc_attr($description) . '">' . "\n";
 
     if (!empty($img_url)) {
         echo '<meta property="og:image" content="' . esc_url($img_url) . '">' . "\n";
+        echo '<meta name="twitter:image" content="' . esc_url($img_url) . '">' . "\n";
     }
 }, 10);
 
@@ -184,23 +200,26 @@ add_action('wp_head', function () {
     $price = (float)$product->get_price();
     $sku = $product->get_sku() ?: (string)$product_id;
     $img_url = get_the_post_thumbnail_url($product_id, 'large') ?: '';
-    $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'USD';
+    $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : '';
 
     $schema = [
         '@context' => 'https://schema.org/',
         '@type' => 'Product',
         'name' => $product->get_name(),
-        'image' => $img_url ? [$img_url] : [],
         'description' => swac_seo_build_description($product_id),
         'sku' => $sku,
-        'offers' => [
+        'offers' => array_filter([
             '@type' => 'Offer',
             'url' => $permalink,
-            'priceCurrency' => $currency,
+            'priceCurrency' => $currency !== '' ? $currency : null,
             'price' => number_format($price, 2, '.', ''),
             'availability' => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        ],
+        ], static fn($v) => $v !== null),
     ];
+
+    if (!empty($img_url)) {
+        $schema['image'] = [$img_url];
+    }
 
     if (function_exists('swac_seo_print_jsonld')) {
         swac_seo_print_jsonld($schema);

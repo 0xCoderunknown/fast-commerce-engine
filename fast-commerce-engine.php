@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Fast Commerce Engine
  * Description: Zero-session catalog lockdown and client-side WhatsApp commerce engine for WooCommerce. Serving dynamic catalogs from full-page static cache.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Author: 0xCoderunknown
  * License: GPL-2.0-or-later
  * Text Domain: fast-commerce-engine
@@ -10,7 +10,7 @@
  * Requires at least: 6.2
  * Requires PHP: 8.2
  * WC requires at least: 8.0
- * WC tested up to: 11.1
+ * WC tested up to: 11.9
  *
  * @package StatelessWaCommerce
  */

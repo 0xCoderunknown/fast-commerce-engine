@@ -82,7 +82,8 @@ if (!function_exists('swac_handle_beacon_log_rest')) {
             return new WP_REST_Response(['logged' => false, 'reason' => 'disabled'], 200);
         }
 
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+        $raw_ip = isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+        $ip = (string) apply_filters('swac_beacon_client_ip', $raw_ip, $request);
         $rl_key = 'swac_beacon_rl_' . md5($ip);
         $hits = (int)get_transient($rl_key);
         if ($hits >= 15) {

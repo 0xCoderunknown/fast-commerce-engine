@@ -38,7 +38,8 @@ add_action('wp_enqueue_scripts', function () {
     ]);
 
     // 4. WhatsApp Cart Engine & Submodules (delivery-engine.js, cart-math.js, order-serializer.js, wa_cart.js, drawer-ui.js)
-    if (!is_admin()) {
+    $should_load_cart = (bool) apply_filters('swac_should_load_cart_assets', true);
+    if (!is_admin() && $should_load_cart) {
         wp_enqueue_script('swac-delivery-engine', SWAC_URL . 'assets/js/delivery-engine.js', [], SWAC_VERSION, [
             'strategy' => 'defer',
             'in_footer' => true,
@@ -100,7 +101,7 @@ add_action('wp_enqueue_scripts', function () {
 
         $currency_symbol = function_exists('swac_get_currency_symbol')
             ? swac_get_currency_symbol()
-            : ($cfg['currency_symbol'] ?? '₹');
+            : ($cfg['currency_symbol'] ?? (function_exists('get_woocommerce_currency_symbol') ? get_woocommerce_currency_symbol() : ''));
 
         $localized_config = [
             'number' => $cfg['phone_number'],

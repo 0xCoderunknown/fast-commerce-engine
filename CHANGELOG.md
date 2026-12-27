@@ -9,6 +9,22 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 
 ---
 
+## [1.1.3] — 27-12-2026
+
+### Added
+- **Archive Canonical & Taxonomy `BreadcrumbList` (`modules/seo/taxonomy-seo.php`)**: Added pagination-aware `<link rel="canonical">`, `og:type`, `og:url`, `og:image`, `twitter:*` tags, and `BreadcrumbList` JSON-LD on supported taxonomy archives.
+- **Sitemap Pages Support (`modules/seo/sitemap-generator.php`)**: Included published WordPress `page` entries (excluding `_swac_noindex`, front page, and WooCommerce `cart`/`checkout`/`my-account` pages) in `/sitemap.xml`.
+- **Theme Gating & Reverse-Proxy Filters (`frontend/enqueue.php`, `core/beacon-log.php`)**: Added `swac_should_load_cart_assets` filter so themes can skip cart JS on legal/landing pages, and `swac_beacon_client_ip` filter around `$_SERVER['REMOTE_ADDR']` for reverse-proxy / Cloudflare rate limiting.
+- **WP All Import LiteSpeed Purge Batching (`core/cache-manager.php`)**: Suppressed per-row `litespeed_purge_url` calls during import (`pmxi_before_post_import` → `pmxi_saved_post`) and flushed once on `pmxi_after_xml_import`.
+
+### Changed
+- **SEO & Compatibility Hardening (`modules/seo/product-seo.php`, `fast-commerce-engine.php`, `frontend/enqueue.php`)**: Disabled duplicate WooCommerce core `Product` JSON-LD (`woocommerce_structured_data_product`), omitted `image` when empty instead of emitting `[]`, added `<meta name="robots" content="noindex, follow">` on `is_search()`, added `twitter:*` tags, switched product/taxonomy titles to word-boundary truncation, standardized currency fallbacks to WooCommerce settings (removed hardcoded `'₹'` / `'USD'`), and updated `WC tested up to: 11.9`.
+
+### Removed
+- **Dead WooCommerce Filter (`core/session-engine.php`)**: Removed non-existent `woocommerce_load_cart_on_every_request` filter.
+
+---
+
 ## [1.1.2] — 09-12-2026
 
 ### Fixed

@@ -93,6 +93,11 @@ if (!function_exists('swac_on_product_save')) {
             return;
         }
 
+        // Skip per-product LiteSpeed purge storms during WP All Import batch saves
+        if (!empty($GLOBALS['swac_in_wpai_post_import'])) {
+            return;
+        }
+
         $purge_urls = [];
         $permalink = get_permalink($post_id);
         if (!empty($permalink)) {
@@ -123,6 +128,18 @@ if (!function_exists('swac_on_product_save')) {
 
 // 🔄 Flush when products are saved or updated
 add_action('save_post_product', 'swac_on_product_save', 10, 1);
+
+// 🔄 Batch WP All Import purges: suppress per-row URL purges and flush once on completion
+add_action('pmxi_before_post_import', static function (): void {
+    $GLOBALS['swac_in_wpai_post_import'] = true;
+}, 10);
+add_action('pmxi_saved_post', static function (): void {
+    $GLOBALS['swac_in_wpai_post_import'] = false;
+}, 10);
+add_action('pmxi_after_xml_import', static function (): void {
+    $GLOBALS['swac_in_wpai_post_import'] = false;
+    swac_flush_explore_transients();
+}, 20);
 
 // Register dynamic taxonomy purge hooks
 add_action('init', function () {
