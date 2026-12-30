@@ -242,6 +242,15 @@
         selectedIndex = -1;
     }
 
+    function sanitizeUrl(url) {
+        const s = String(url || '').trim();
+        if (!s) return '#';
+        if (s.startsWith('/') || /^https?:\/\//i.test(s)) {
+            return s;
+        }
+        return '#';
+    }
+
     /**
      * Builds and displays the predictive dropdown under the active input.
      */
@@ -251,8 +260,7 @@
         const parent = input.parentElement || document.body;
         const config = window.swacSearchConfig || {};
         const uploadsUrl = config.uploadsUrl || '/wp-content/uploads/';
-        const homeUrl = config.homeUrl || '/';
-        const currency = config.currencySymbol || '₹';
+        const currency = config.currencySymbol || '';
         const storeName = config.storeName || 'Store';
         const waNumber = (config.waNumber || '').replace(/\D/g, '');
 
@@ -286,23 +294,28 @@
                 const item = items[i];
                 let imgSrc = '';
                 if (item.im) {
-                    imgSrc = item.im.startsWith('http') ? item.im : (uploadsUrl + item.im);
+                    const candidateImg = /^https?:\/\//i.test(item.im) ? item.im : (uploadsUrl + item.im);
+                    const safeImg = sanitizeUrl(candidateImg);
+                    imgSrc = safeImg === '#' ? '' : safeImg;
                 }
 
-                const priceDisplay = currency + item.p.toFixed(2);
-                const isDiscounted = item.m > item.p && item.m > 0;
-                const regDisplay = isDiscounted ? (currency + item.m.toFixed(2)) : '';
-                const discountPct = isDiscounted ? Math.round(((item.m - item.p) / item.m) * 100) : 0;
+                const saleNum = Number(item.p) || 0;
+                const mrpNum = Number(item.m) || 0;
+                const safeItemUrl = sanitizeUrl(item.u);
+                const priceDisplay = currency + saleNum.toFixed(2);
+                const isDiscounted = mrpNum > saleNum && mrpNum > 0;
+                const regDisplay = isDiscounted ? (currency + mrpNum.toFixed(2)) : '';
+                const discountPct = isDiscounted ? Math.round(((mrpNum - saleNum) / mrpNum) * 100) : 0;
                 const metaTag = item.b || item.c || item.s || '';
                 const isOos = item.o === 0;
 
                 html += `
-                    <div class="swac-search-row ${isOos ? 'swac-search-row--oos' : ''}" data-index="${i}" data-url="${escapeHtml(item.u)}" data-id="${item.i}">
+                    <div class="swac-search-row ${isOos ? 'swac-search-row--oos' : ''}" data-index="${i}" data-url="${escapeHtml(safeItemUrl)}" data-id="${item.i}">
                         <div class="swac-search-thumb-wrap">
                             ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.t)}" class="swac-search-thumb" loading="lazy">` : `<div class="swac-search-thumb-fallback">🛍️</div>`}
                         </div>
                         <div class="swac-search-info">
-                            <a href="${escapeHtml(item.u)}" class="swac-search-item-title">${escapeHtml(item.t)}</a>
+                            <a href="${escapeHtml(safeItemUrl)}" class="swac-search-item-title">${escapeHtml(item.t)}</a>
                             ${metaTag ? `<span class="swac-search-item-meta">${escapeHtml(metaTag)}</span>` : ''}
                             <div class="swac-search-price-wrap">
                                 <span class="swac-search-price">${escapeHtml(priceDisplay)}</span>
@@ -315,9 +328,10 @@
                             <button type="button" class="swac-search-add-btn" 
                                     data-id="${item.i}" 
                                     data-name="${escapeHtml(item.t)}" 
-                                    data-price="${item.p}" 
-                                    data-mrp="${item.m}" 
-                                    data-url="${escapeHtml(item.u)}"
+                                    data-price="${saleNum}" 
+                                    data-price-formatted="${escapeHtml(priceDisplay)}"
+                                    data-mrp="${mrpNum}" 
+                                    data-url="${escapeHtml(safeItemUrl)}"
                                     title="Add to WhatsApp Order">
                                 <span>+ Add</span>
                             </button>` : (waNumber ? `
@@ -327,7 +341,7 @@
                                title="Ask Availability on WhatsApp">
                                 <span>💬 Ask</span>
                             </a>` : `
-                            <a href="${escapeHtml(item.u)}" class="swac-search-view-btn">View</a>`)}
+                            <a href="${escapeHtml(safeItemUrl)}" class="swac-search-view-btn">View</a>`)}
                         </div>
                     </div>
                 `;
@@ -353,19 +367,20 @@
                 const pid = parseInt(btn.getAttribute('data-id'), 10);
                 const name = btn.getAttribute('data-name');
                 const price = parseFloat(btn.getAttribute('data-price')) || 0;
+                const priceFormatted = btn.getAttribute('data-price-formatted') || (currency + price.toFixed(2));
                 const mrp = parseFloat(btn.getAttribute('data-mrp')) || price;
                 const url = btn.getAttribute('data-url');
 
-                if (window.swacCart && typeof window.swacCart.addItem === 'function') {
-                    window.swacCart.addItem({
+                if (window.swacCart && typeof window.swacCart.addToCart === 'function') {
+                    window.swacCart.addToCart({
                         id: pid,
                         name: name,
-                        price: price,
+                        price: priceFormatted,
                         salePrice: price,
                         mrp: mrp,
                         qty: 1,
                         url: url
-                    });
+                    }, btn);
                 } else if (typeof window.swacOpenCartDrawer === 'function') {
                     window.swacOpenCartDrawer();
                 }
@@ -461,7 +476,7 @@
     // Close on click outside
     if (typeof document !== 'undefined') {
         document.addEventListener('click', function (e) {
-            if (!e.target.closest('.swac-search-dropdown') && !e.target.closest('input[type="search"], input[name="s"], .swac-live-search, .swac-search-input')) {
+            if (!e.target.closest('.swac-search-dropdown') && !e.target.closest('input[type="search"], input[name="s"], .swac-live-search, .swac-search-input, #swac-search-input')) {
                 closeDropdown();
             }
         });

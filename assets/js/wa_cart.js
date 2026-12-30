@@ -612,18 +612,22 @@
                 if (!isNaN(num)) unitPrice = num;
             }
 
+            const pdEl = safeDoc.getElementById('swac-product-data');
+            const actionBtnEl = safeDoc.querySelector('.swac-single-add-btn, .swac-action-btn:not(.swac-loop-add)');
             const delivEl = safeDoc.querySelector('.swac-action-row');
-            const mrpRaw = delivEl ? delivEl.dataset.productMrp : null;
-            const salePriceRaw = delivEl ? delivEl.dataset.productSalePrice : null;
-            const isRxRaw = delivEl ? delivEl.dataset.isRx : null;
+            const pickData = (key) => (actionBtnEl && actionBtnEl.dataset[key]) || (pdEl && pdEl.dataset[key]) || (delivEl && delivEl.dataset[key]) || null;
+
+            const mrpRaw = pickData('productMrp');
+            const salePriceRaw = pickData('productSalePrice');
+            const isRxRaw = pickData('isRx');
 
             const mrp = mrpRaw ? parseFloat(mrpRaw) : unitPrice;
             const salePrice = salePriceRaw ? parseFloat(salePriceRaw) : unitPrice;
             const isRx = isRxRaw === '1';
 
             const item = {
-                id: fallbackId,
-                name: nameEl ? nameEl.textContent.trim() : 'Product',
+                id: pickData('productId') || fallbackId,
+                name: nameEl ? nameEl.textContent.trim() : (pickData('productName') || 'Product'),
                 url: window.location.href,
                 price: priceFormatted,
                 mrp: mrp,
@@ -646,12 +650,18 @@
 
     function showAddedFeedback(btn) {
         if (!btn) return;
-        const originalText = btn.innerHTML;
+        if (!btn.dataset.swacOrigHtml) {
+            btn.dataset.swacOrigHtml = btn.innerHTML;
+        }
+        if (btn._swacAddedTimer) {
+            clearTimeout(btn._swacAddedTimer);
+        }
         btn.innerHTML = '&#10003; Added!';
         btn.classList.add('swac-btn--added');
-        setTimeout(() => {
-            btn.innerHTML = originalText;
+        btn._swacAddedTimer = setTimeout(() => {
+            btn.innerHTML = btn.dataset.swacOrigHtml;
             btn.classList.remove('swac-btn--added');
+            btn._swacAddedTimer = null;
         }, 1400);
     }
 
@@ -709,35 +719,39 @@
                 return;
             }
 
-            // 2. Direct Add-to-Cart from Action Row Button (.swac-action-btn)
-            const actionBtn = e.target.closest('.swac-action-btn:not(.swac-loop-add)');
+            // 2. Direct Add-to-Cart from Action Row Button (.swac-single-add-btn / .swac-action-btn)
+            const actionBtn = e.target.closest('.swac-single-add-btn, .swac-action-btn:not(.swac-loop-add)');
             if (actionBtn) {
                 e.preventDefault();
                 const row = actionBtn.closest('.swac-action-row');
+                const pdEl = safeDoc.getElementById('swac-product-data');
                 const qtyInput = row ? row.querySelector('.swac-qty-input') : null;
                 let qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
                 if (qty < 1) qty = 1;
                 if (qty > CONFIG.maxQtyPerItem) qty = CONFIG.maxQtyPerItem;
 
+                const pickData = (key) => actionBtn.dataset[key] || (pdEl && pdEl.dataset[key]) || (row && row.dataset[key]) || '';
                 const nameEl = safeDoc.querySelector('.product_title, h1.entry-title');
                 const priceEl = safeDoc.querySelector('.woocommerce-Price-amount, .price');
-                let priceFormatted = '';
+                let priceFormatted = pickData('productPrice');
                 let unitPrice = 0;
-                if (priceEl) {
+                if (!priceFormatted && priceEl) {
                     const insEl = priceEl.querySelector('ins .woocommerce-Price-amount') || priceEl;
                     priceFormatted = insEl.textContent.trim();
+                }
+                if (priceFormatted) {
                     const num = parseFloat(priceFormatted.replace(/[^0-9.]/g, ''));
                     if (!isNaN(num)) unitPrice = num;
                 }
 
-                const mrpRaw = row ? row.dataset.productMrp : null;
-                const salePriceRaw = row ? row.dataset.productSalePrice : null;
-                const isRxRaw = row ? row.dataset.isRx : null;
+                const mrpRaw = pickData('productMrp');
+                const salePriceRaw = pickData('productSalePrice');
+                const isRxRaw = pickData('isRx');
 
                 const item = {
-                    id: (row ? row.dataset.productId : '') || window.location.pathname,
-                    name: nameEl ? nameEl.textContent.trim() : (row ? row.dataset.productName || 'Product' : 'Product'),
-                    url: window.location.href,
+                    id: pickData('productId') || window.location.pathname,
+                    name: pickData('productName') || (nameEl ? nameEl.textContent.trim() : 'Product'),
+                    url: pickData('productUrl') || window.location.href,
                     price: priceFormatted,
                     mrp: mrpRaw ? parseFloat(mrpRaw) : unitPrice,
                     salePrice: salePriceRaw ? parseFloat(salePriceRaw) : unitPrice,

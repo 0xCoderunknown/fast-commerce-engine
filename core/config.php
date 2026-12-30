@@ -182,7 +182,7 @@ if (!defined('SWAC_URL')) {
     define('SWAC_URL', plugin_dir_url(dirname(__FILE__)));
 }
 if (!defined('SWAC_VERSION')) {
-    define('SWAC_VERSION', '1.1.3');
+    define('SWAC_VERSION', '1.2.0');
 }
 
 if (!function_exists('swac_get_config')) {
@@ -301,8 +301,11 @@ if (!function_exists('swac_get_config')) {
                 . preg_replace('/[^0-9]/', '', (string)$config['phone_number']);
         }
 
-        $resolved_config = $config;
-        return $resolved_config;
+        $can_cache = !function_exists('did_action') || did_action('after_setup_theme') > 0;
+        if ($can_cache) {
+            $resolved_config = $config;
+        }
+        return $config;
     }
 }
 
@@ -310,13 +313,15 @@ if (!function_exists('swac_is_module_active')) {
     /**
      * Check if a specific subsystem module is enabled.
      *
+     * Reads `swac_active_modules` directly so early plugin bootstrap calls
+     * do not prematurely seal `swac_get_config()` before WooCommerce/themes load.
+     *
      * @param string $module Module key ('pharmacy', 'explore', 'seo').
      * @return bool
      */
     function swac_is_module_active(string $module): bool
     {
-        $config = swac_get_config();
-        $active_modules = apply_filters('swac_active_modules', $config['modules'] ?? []);
+        $active_modules = apply_filters('swac_active_modules', []);
         return in_array($module, (array)$active_modules, true);
     }
 }

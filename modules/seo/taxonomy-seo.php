@@ -115,6 +115,10 @@ add_action('wp_head', function () {
         return;
     }
 
+    if (isset($_GET['generic']) && (string)wp_unslash($_GET['generic']) === '1') {
+        return;
+    }
+
     $description = swac_seo_get_taxonomy_description();
     $title = swac_seo_get_taxonomy_title();
     $store_name = get_bloginfo('name') ?: 'Store';

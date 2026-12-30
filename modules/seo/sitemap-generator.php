@@ -65,8 +65,8 @@ if (!function_exists('swac_render_sitemap')) {
 
         global $wpdb;
 
-        if (ob_get_length()) {
-            ob_clean();
+        while (ob_get_level() > 0) {
+            ob_end_clean();
         }
 
         header('Content-Type: text/xml; charset=utf-8');
@@ -89,10 +89,14 @@ if (!function_exists('swac_render_sitemap')) {
         $products_query = "
             SELECT p.ID, p.post_name, p.post_modified_gmt, p.post_date_gmt
             FROM {$wpdb->posts} p
-            LEFT JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = '_swac_noindex')
             WHERE p.post_type = 'product'
               AND p.post_status = 'publish'
-              AND (pm.meta_value IS NULL OR pm.meta_value NOT IN ('1', 'true'))
+              AND NOT EXISTS (
+                  SELECT 1 FROM {$wpdb->postmeta} pm
+                  WHERE pm.post_id = p.ID
+                    AND pm.meta_key = '_swac_noindex'
+                    AND pm.meta_value IN ('1', 'true')
+              )
             ORDER BY p.post_modified DESC
             LIMIT " . max(1, $limit) . "
         ";
@@ -168,14 +172,20 @@ if (!function_exists('swac_render_sitemap')) {
             (int) get_option('woocommerce_checkout_page_id', 0),
             (int) get_option('woocommerce_myaccount_page_id', 0),
         ]);
+        $pages_limit = (int)apply_filters('swac_sitemap_pages_limit', 1000);
         $pages_query = "
             SELECT p.ID, p.post_modified_gmt, p.post_date_gmt
             FROM {$wpdb->posts} p
-            LEFT JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = '_swac_noindex')
             WHERE p.post_type = 'page'
               AND p.post_status = 'publish'
-              AND (pm.meta_value IS NULL OR pm.meta_value NOT IN ('1', 'true'))
+              AND NOT EXISTS (
+                  SELECT 1 FROM {$wpdb->postmeta} pm
+                  WHERE pm.post_id = p.ID
+                    AND pm.meta_key = '_swac_noindex'
+                    AND pm.meta_value IN ('1', 'true')
+              )
             ORDER BY p.menu_order ASC, p.post_title ASC
+            LIMIT " . max(1, $pages_limit) . "
         ";
         $pages = $wpdb->get_results($pages_query);
         if (!empty($pages)) {

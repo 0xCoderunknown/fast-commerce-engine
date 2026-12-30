@@ -53,9 +53,33 @@ delete_option('swac_max_cart_items');
 delete_option('swac_max_qty_per_item');
 delete_option('swac_enable_beacon_log');
 delete_option('swac_beacon_table_version');
+delete_option('swac_billing_customers');
+delete_option('swac_billing_last_no');
 
-// 6. Drop custom beacon log table if created.
-global $wpdb;
+// 6. Remove private billing CPT posts and their postmeta.
+$bill_ids = get_posts([
+    'post_type' => 'swac_bill',
+    'post_status' => 'any',
+    'posts_per_page' => -1,
+    'fields' => 'ids',
+    'no_found_rows' => true,
+]);
+foreach ($bill_ids as $bill_id) {
+    wp_delete_post((int)$bill_id, true);
+}
+
+// 7. Remove static search index artifact.
+$upload_dir = wp_upload_dir();
+if (!empty($upload_dir['basedir'])) {
+    $index_base = trailingslashit($upload_dir['basedir']) . 'swac-search-index.json';
+    foreach (glob($index_base . '*') ?: [] as $index_file) {
+        if (is_file($index_file)) {
+            @unlink($index_file);
+        }
+    }
+}
+
+// 8. Drop custom beacon log table if created.
 $beacon_table = $wpdb->prefix . 'swac_beacon_logs';
 $wpdb->query("DROP TABLE IF EXISTS {$beacon_table}");
 

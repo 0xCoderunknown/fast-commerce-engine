@@ -79,11 +79,12 @@
                 return;
             }
 
-            const name = (nameEl && nameEl.value.trim()) || 'Not provided';
-            const phone = (phoneEl && phoneEl.value.trim()) || '';
-            const pin = (pinEl && pinEl.value.trim()) || '';
-            const items = (itemsEl && itemsEl.value.trim()) || '';
-            const notes = (notesEl && notesEl.value.trim()) || '';
+            const cleanSingleLine = (val) => String(val || '').replace(/[\r\n]+/g, ' ').trim();
+            const name = cleanSingleLine(nameEl && nameEl.value) || 'Not provided';
+            const phone = cleanSingleLine(phoneEl && phoneEl.value);
+            const pin = cleanSingleLine(pinEl && pinEl.value);
+            const items = cleanSingleLine(itemsEl && itemsEl.value);
+            const notes = cleanSingleLine(notesEl && notesEl.value);
 
             const lines = [
                 'Hello ' + storeName + ', I would like to request an unlisted item:',

@@ -53,7 +53,7 @@
             return;
         }
 
-        const curr = escHtml(cfg.currency || '₹');
+        const curr = escHtml(cfg.currency || '');
         listEl.innerHTML = items.map(item => {
             const inStock = item.stock_status === 'instock';
             const btnClass = inStock ? 'is-instock' : 'is-outofstock';

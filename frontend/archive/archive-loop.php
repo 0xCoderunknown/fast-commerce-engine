@@ -157,3 +157,64 @@ add_filter('posts_clauses', function ($clauses, $query) {
 
     return $clauses;
 }, 20, 2);
+
+/**
+ * 6. Server-Side ?generic=1 Archive Filter (Pharmacy Module)
+ *
+ * Intercepts 'generic=1' in 'request' BEFORE WP_Query parses it, because the
+ * generic taxonomy is registered as public and WP would otherwise query slug '1'.
+ */
+add_filter('request', static function (array $vars): array {
+    if (isset($vars['generic']) && (string)$vars['generic'] === '1') {
+        unset($vars['generic']);
+        $vars['swac_generic_only'] = 1;
+    }
+    return $vars;
+}, 1);
+
+add_action('pre_get_posts', function (WP_Query $query): void {
+    if (is_admin() || !$query->is_main_query() || (int)$query->get('swac_generic_only') !== 1) {
+        return;
+    }
+
+    if (!function_exists('swac_is_module_active') || !swac_is_module_active('pharmacy')) {
+        return;
+    }
+
+    $generic_tax = defined('SWAC_TAX_GENERIC') ? SWAC_TAX_GENERIC : 'generic';
+    if (!taxonomy_exists($generic_tax)) {
+        return;
+    }
+
+    $brand_tax = defined('SWAC_TAX_BRAND') ? SWAC_TAX_BRAND : 'product_brand';
+    $salt_tax = defined('SWAC_TAX_SALT') ? SWAC_TAX_SALT : 'composition';
+    $pack_size_tax = defined('SWAC_TAX_PACK_SIZE') ? SWAC_TAX_PACK_SIZE : 'pack_size';
+
+    $is_catalog = (
+        $query->is_post_type_archive('product') ||
+        (function_exists('is_shop') && is_shop()) ||
+        $query->is_tax(['product_cat', $brand_tax, $salt_tax, $pack_size_tax]) ||
+        ($query->is_search() && $query->get('post_type') === 'product')
+    );
+
+    if (!$is_catalog || $query->is_tax($generic_tax)) {
+        return;
+    }
+
+    $generic_slug = (string)apply_filters('swac_generic_term_slug', 'gen');
+    $generic_clause = [
+        'taxonomy' => $generic_tax,
+        'field' => 'slug',
+        'terms' => [$generic_slug],
+    ];
+    $existing_tax_query = $query->get('tax_query');
+    if (is_array($existing_tax_query) && !empty($existing_tax_query)) {
+        $query->set('tax_query', [
+            'relation' => 'AND',
+            $existing_tax_query,
+            $generic_clause,
+        ]);
+    } else {
+        $query->set('tax_query', [$generic_clause]);
+    }
+}, 20);

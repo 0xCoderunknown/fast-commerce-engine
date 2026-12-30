@@ -1,11 +1,34 @@
 # Changelog
 
-All notable changes to **Stateless WhatsApp Commerce for WooCommerce** will be documented in this file.
+All notable changes to **Fast Commerce Engine** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY`**.
+
+---
+
+## [1.2.0] — 30-12-2026
+
+### Added
+- **Admin Non-GST Bill Generator (`backend/bill-generator.php`, `assets/js/admin-billing.js`, `assets/css/admin-billing.css`)**: Admin-only invoice builder under `WooCommerce → Bill Generator` with zero frontend/session/`WC_Order` overhead, private `swac_bill` CPT history (JSON stored in `_swac_bill_payload` post meta to prevent kses corruption), atomic `LAST_INSERT_ID()` sequential invoice numbering, non-autoloaded `swac_billing_customers` & `swac_billing_last_no` options, static `swac-search-index.json` autocomplete, editable `Qty`/`MRP`/`Disc %`/`Rate` rows with optional `Batch`/`Exp`, filterable `swac_billing_store_profile`, and A4 Portrait Print/PDF output.
+- **Server-Side `?generic=1` Archive Filter (`frontend/archive/archive-loop.php`, `modules/seo/product-seo.php`, `modules/seo/taxonomy-seo.php`)**: Intercepts `?generic=1` via `request` → `pre_get_posts` nested `tax_query` (`swac_generic_term_slug`, default `'gen'`), emits `<meta name="robots" content="noindex, follow">`, and skips conflicting canonical/OG tags.
+- **Clinical Info Resolution Helpers (`modules/pharmacy/pack-metrics.php`)**: Added `swac_format_category_use_text()` and `swac_resolve_clinical_info()` for `composition` → leaf `product_cat` fallback with `{form}` / `{medicine_form_factor}` substitution.
+- **Configurable `Offer` Schema Filters (`modules/seo/product-seo.php`)**: Added `swac_seo_price_valid_until`, `swac_seo_shipping_details`, and `swac_seo_return_policy` filters.
+
+### Fixed
+- **Cart Drawer Controls (`assets/js/drawer-ui.js`)**: Aligned DOM IDs to `#swac-send-order`, `#swac-clear-cart`, and `#swac-clear-proceed`, and guarded `refreshLoyaltySection()` against missing `document`.
+- **Instant Search (`assets/js/instant-search.js`)**: Switched `addItem()` → `addToCart()` with formatted price string, coerced numeric price/MRP fields, added `sanitizeUrl()` (`/` or `http(s)://`), and included `#swac-search-input` in outside-click handling.
+- **Single-Product Add Button (`assets/js/wa_cart.js`)**: Bound `.swac-single-add-btn`, read `data-*` from clicked button / `#swac-product-data` / `.swac-action-row` fallback, and prevented rapid-click label corruption in `showAddedFeedback()`.
+- **Security Hardening (`modules/seo/product-seo.php`, `core/helpers.php`, `assets/js/request-form.js`, `assets/js/order-serializer.js`)**: Added `JSON_HEX_TAG | JSON_HEX_AMP` to `swac_seo_print_jsonld()`, gated `swac_is_page_builder_preview()` query signatures behind `is_user_logged_in() && current_user_can('edit_posts')`, and sanitized CR/LF (and `*` inside bold spans) in WhatsApp order/request messages.
+- **Early Config Caching & WPAI Batching (`core/config.php`, `core/cache-manager.php`)**: Decoupled `swac_is_module_active()` from `swac_get_config()`, deferred static config caching until `after_setup_theme`, removed premature `pmxi_saved_post` reset of `$GLOBALS['swac_in_wpai_post_import']`, and used `SWAC_TAX_BRAND` instead of hardcoded `'product_brand'`.
+- **Bill Generator Reliability (`backend/bill-generator.php`, `assets/js/admin-billing.js`)**: Fixed `$cfg['phone_number']` and `$zones['zones']` nesting, rejected customers past cap (`500`), generated unique IDs when phone is empty, `esc_url_raw()`-sanitized `logo_url`, used 2-decimal grand totals, guarded popup-blocked print flow, reset `invoiceReserved` on bill deselect, and cleared stale `disc` when `mrp < price`.
+- **Pack Metrics, Delivery & Quick Stock (`modules/pharmacy/pack-metrics.php`, `assets/js/delivery-engine.js`, `frontend/components/quick-stock.php`)**: Separated pack-size term vs title parsing, excluded `mg` strength from pack qty, stopped garment size `L` matching liters, prioritized `solid` over `weight`, normalized `l→ml` / `kg→g`, respected `swac_generic_term_slug`, respected explicit `gated` boolean and localized `cutoff_messages.{weekend,afternoon}`, and rejected non-numeric Quick Stock prices (`400`).
+- **Sitemap, SEO & Uninstall Cleanup (`modules/seo/sitemap-generator.php`, `modules/seo/product-seo.php`, `uninstall.php`)**: Replaced `_swac_noindex` `LEFT JOIN` with `NOT EXISTS`, cleared nested output buffers, added `swac_sitemap_pages_limit`, decoded HTML entities before title/description truncation, and cleaned up `swac_bill` posts and `swac-search-index.json*` on uninstall.
+
+### Changed
+- **Currency Neutrality (`core/helpers.php`, `assets/js/{drawer-ui,instant-search,order-serializer,quick-stock}.js`, `frontend/components/quick-stock.php`, `modules/pharmacy/generic-upsell.php`)**: Removed remaining hardcoded `₹` / `&#8377;` fallbacks in favor of configured WooCommerce currency symbol (`fmtInr()` / `swac_get_currency_symbol()`).
 
 ---
 

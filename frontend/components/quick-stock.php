@@ -122,11 +122,17 @@ if (!function_exists('swac_quick_stock_update_rest')) {
 
         if (array_key_exists('regular_price', $body)) {
             $reg = trim((string)$body['regular_price']);
+            if ($reg !== '' && !is_numeric($reg)) {
+                return new WP_REST_Response(['error' => __('Invalid regular price.', 'fast-commerce-engine')], 400);
+            }
             $product->set_regular_price($reg === '' ? '' : (string)max(0, (float)$reg));
         }
 
         if (array_key_exists('sale_price', $body)) {
             $sale = trim((string)$body['sale_price']);
+            if ($sale !== '' && !is_numeric($sale)) {
+                return new WP_REST_Response(['error' => __('Invalid sale price.', 'fast-commerce-engine')], 400);
+            }
             $product->set_sale_price($sale === '' ? '' : (string)max(0, (float)$sale));
         }
 
@@ -181,7 +187,7 @@ if (!function_exists('swac_quick_stock_shortcode')) {
             wp_localize_script('swac-quick-stock-script', 'swacQuickStock', [
                 'restUrl' => esc_url_raw(rest_url('swac/v1/quick-stock')),
                 'nonce' => wp_create_nonce('wp_rest'),
-                'currency' => (string)($cfg['currency_symbol'] ?? '₹'),
+                'currency' => function_exists('swac_get_currency_symbol') ? swac_get_currency_symbol() : (string)($cfg['currency_symbol'] ?? ''),
             ]);
         }
 

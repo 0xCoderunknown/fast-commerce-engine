@@ -58,7 +58,8 @@
         const loy = cfg.loyalty || {};
 
         const fmt = deps.formatPrice || function (num) {
-            const sym = (cfg.currencySymbol || cfg.currency_symbol) ? ((cfg.currencySymbol || cfg.currency_symbol) + ' ') : '₹ ';
+            const rawSym = cfg.currencySymbol || cfg.currency_symbol || '';
+            const sym = rawSym ? (rawSym + ' ') : '';
             const val = parseFloat(num) || 0;
             return sym + val.toLocaleString(undefined, {
                 minimumFractionDigits: 0,
@@ -74,7 +75,8 @@
 
         const lines = (cart || []).map((item, idx) => {
             const rxTag = item.isRx ? '[Rx] ' : '';
-            let line = `${idx + 1}. ${rxTag}*${item.name}*`;
+            const safeItemName = sanitizeField(item.name).replace(/\*/g, '');
+            let line = `${idx + 1}. ${rxTag}*${safeItemName}*`;
             if (item.qty > 1) {
                 line += ` — Qty: ${item.qty}`;
             }

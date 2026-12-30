@@ -122,18 +122,7 @@ if (!function_exists('swac_get_product_pack_metrics')) {
 
         $price = (float)$wc_product->get_price();
 
-        // 1. Meta Override: _swac_pack_qty
-        $meta_qty = (float)$wc_product->get_meta('_swac_pack_qty');
-        if ($meta_qty > 0) {
-            return [
-                'qty' => $meta_qty,
-                'unit_type' => 'unit',
-                'unit_name' => 'unit',
-                'unit_price' => $price / $meta_qty,
-            ];
-        }
-
-        // 2. Fetch pack_size term
+        // 1. Fetch pack_size term & title
         $pack_size_tax = defined('SWAC_TAX_PACK_SIZE') ? SWAC_TAX_PACK_SIZE : 'pack_size';
         $pack_size_terms = function_exists('swac_get_product_terms_memoized')
             ? swac_get_product_terms_memoized($product_id, $pack_size_tax)
@@ -143,20 +132,21 @@ if (!function_exists('swac_get_product_pack_metrics')) {
             ? trim((string)(current($pack_size_terms)->name ?? ''))
             : '';
         $title = $wc_product->get_name();
-
         $qty = 0.0;
         $unit_type = 'unit';
         $unit_name = 'unit';
+        $primary_text = $term_name !== '' ? $term_name : $title;
 
-        if (preg_match('/\b(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\b/i', $term_name ?: $title, $mult_match)) {
+        // 2. Parse quantity & normalize base units (l -> ml, kg -> g)
+        if (preg_match('/\b(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\b/i', $primary_text, $mult_match)) {
             $qty = (float)$mult_match[1] * (float)$mult_match[2];
-        } elseif (preg_match('/\b(?:strip|pack|box|bottle)\s+of\s+(\d+(?:\.\d+)?)/i', $term_name ?: $title, $of_match)) {
+        } elseif (preg_match('/\b(?:strip|pack|box|bottle)\s+of\s+(\d+(?:\.\d+)?)/i', $primary_text, $of_match)) {
             $qty = (float)$of_match[1];
-        } elseif (preg_match('/^(\d+(?:\.\d+)?)/', $term_name, $num_match)) {
+        } elseif ($term_name !== '' && preg_match('/^(\d+(?:\.\d+)?)/', $term_name, $num_match)) {
             $qty = (float)$num_match[1];
-        } elseif (preg_match('/\b(\d+(?:\.\d+)?)\s*\'?s\b/i', $title, $s_match)) {
+        } elseif (preg_match('/\b(\d{1,3}(?:\.\d+)?)\s*\'s\b/i', $title, $s_match)) {
             $qty = (float)$s_match[1];
-        } elseif (preg_match('/\b(\d+(?:\.\d+)?)\s*(capsules?|tablets?|softgels?|sachets?|strips?|ml|gms?|g|mg)\b/i', $title, $t_match)) {
+        } elseif (preg_match('/\b(\d+(?:\.\d+)?)\s*(capsules?|tablets?|softgels?|sachets?|strips?|ml|l|liter|litre|gms?|kg|g)\b/i', $title, $t_match)) {
             $qty = (float)$t_match[1];
         }
 
@@ -164,17 +154,35 @@ if (!function_exists('swac_get_product_pack_metrics')) {
             $qty = 1.0;
         }
 
+        $classify_text = strtolower($term_name !== '' ? $term_name : $title);
         $combined_text = strtolower($term_name . ' ' . $title);
 
-        if (preg_match('/\b(ml|l|liter|litre|millilit|syrup|drop|suspension|solution|lotion)\b/i', $combined_text, $vol_m)) {
-            $unit_type = 'volume';
-            $unit_name = strtolower($vol_m[1]) === 'l' ? 'l' : 'ml';
-        } elseif (preg_match('/\b(gm|gms|kg|mg|\bg\b|cream|ointment|gel|powder)\b/i', $combined_text, $wt_m)) {
-            $unit_type = 'weight';
-            $unit_name = strtolower($wt_m[1]);
-        } elseif (preg_match('/\b(capsules?|tablets?|softgels?|sachets?|pills?|strips?)\b/i', $combined_text, $solid_m)) {
+        if (preg_match('/\b(capsules?|tablets?|softgels?|sachets?|pills?|strips?)\b/i', $classify_text, $solid_m)
+            || ($term_name === '' && preg_match('/\b(capsules?|tablets?|softgels?|sachets?|pills?|strips?)\b/i', $combined_text, $solid_m))) {
             $unit_type = 'solid';
             $unit_name = strtolower(rtrim($solid_m[1], 's'));
+        } elseif (preg_match('/\b\d+(?:\.\d+)?\s*(ml|l|liter|litre)\b|\b(syrup|drop|suspension|solution|lotion)\b/i', $classify_text, $vol_m)
+            || preg_match('/\b\d+(?:\.\d+)?\s*(ml|l|liter|litre)\b|\b(syrup|drop|suspension|solution|lotion)\b/i', $combined_text, $vol_m)) {
+            $raw_u = strtolower(!empty($vol_m[1]) ? $vol_m[1] : $vol_m[2]);
+            $unit_type = 'volume';
+            if (in_array($raw_u, ['l', 'liter', 'litre'], true)) {
+                $qty *= 1000.0;
+            }
+            $unit_name = 'ml';
+        } elseif (preg_match('/\b\d+(?:\.\d+)?\s*(kg|gms?|\bg\b)\b|\b(cream|ointment|gel|powder)\b/i', $classify_text, $wt_m)
+            || preg_match('/\b\d+(?:\.\d+)?\s*(kg|gms?|\bg\b)\b|\b(cream|ointment|gel|powder)\b/i', $combined_text, $wt_m)) {
+            $raw_u = strtolower(!empty($wt_m[1]) ? $wt_m[1] : $wt_m[2]);
+            $unit_type = 'weight';
+            if ($raw_u === 'kg') {
+                $qty *= 1000.0;
+            }
+            $unit_name = 'g';
+        }
+
+        // 3. Explicit meta override: _swac_pack_qty (inherits detected unit_type)
+        $meta_qty = (float)$wc_product->get_meta('_swac_pack_qty');
+        if ($meta_qty > 0) {
+            $qty = $meta_qty;
         }
 
         return [
@@ -317,7 +325,8 @@ if (!function_exists('swac_is_generic_product')) {
 
         if (!empty($terms) && !is_wp_error($terms)) {
             foreach ($terms as $term) {
-                if ($term->slug === 'gen') {
+                $generic_slug = (string)apply_filters('swac_generic_term_slug', 'gen');
+                if ($term->slug === $generic_slug) {
                     return true;
                 }
             }
@@ -402,7 +411,8 @@ if (!function_exists('swac_find_generic_alternate')) {
         $salt_term_id = (!empty($salt_terms) && !is_wp_error($salt_terms)) ? current($salt_terms)->term_id : null;
 
         $generic_tax = defined('SWAC_TAX_GENERIC') ? SWAC_TAX_GENERIC : 'generic';
-        $generic_term = get_term_by('slug', 'gen', $generic_tax);
+        $generic_slug = (string)apply_filters('swac_generic_term_slug', 'gen');
+        $generic_term = get_term_by('slug', $generic_slug, $generic_tax);
         if (!$generic_term || is_wp_error($generic_term)) {
             set_transient($cache_key, 0, 300);
             return null;
@@ -490,5 +500,92 @@ if (!function_exists('swac_find_generic_alternate')) {
 
         set_transient($cache_key, $best_candidate_id, 43200);
         return get_post($best_candidate_id);
+    }
+}
+
+if (!function_exists('swac_format_category_use_text')) {
+    /**
+     * Resolves {form} / {medicine_form_factor} placeholders inside a leaf product_cat
+     * or composition description using the dosage form detected from the product title.
+     */
+    function swac_format_category_use_text(string $raw_description, string $product_title): string
+    {
+        $text = trim($raw_description);
+        if ($text === '') {
+            return '';
+        }
+
+        $form = 'medicine';
+        if (preg_match('/\b(tablets?|capsules?|syrups?|suspensions?|drops?|creams?|gels?|ointments?|injections?|inhalers?|powders?|sprays?|solutions?|lotions?|soaps?|washes?|oils?|patches?|suppositories|lozenges?)\b/i', $product_title, $m)) {
+            $detected = strtolower($m[1]);
+            $singular_map = [
+                'tablets' => 'tablet',
+                'capsules' => 'capsule',
+                'syrups' => 'syrup',
+                'suspensions' => 'suspension',
+                'creams' => 'cream',
+                'gels' => 'gel',
+                'ointments' => 'ointment',
+                'injections' => 'injection',
+                'inhalers' => 'inhaler',
+                'powders' => 'powder',
+                'sprays' => 'spray',
+                'solutions' => 'solution',
+                'lotions' => 'lotion',
+                'soaps' => 'soap',
+                'washes' => 'wash',
+                'oils' => 'oil',
+                'patches' => 'patch',
+                'suppositories' => 'suppository',
+                'lozenges' => 'lozenge',
+            ];
+            $form = $singular_map[$detected] ?? $detected;
+        }
+
+        return str_ireplace(['{medicine_form_factor}', '{form}'], $form, $text);
+    }
+}
+
+if (!function_exists('swac_resolve_clinical_info')) {
+    /**
+     * Resolve clinical info HTML using composition -> leaf product_cat fallback.
+     *
+     * @param array<int,object> $composition_terms Terms from SWAC_TAX_SALT.
+     * @param object|null       $leaf_cat          Leaf product_cat term object.
+     * @param string            $product_title     Product title for {form} replacement.
+     * @return array{source:string,label:string,html:string}
+     */
+    function swac_resolve_clinical_info(array $composition_terms, ?object $leaf_cat, string $product_title): array
+    {
+        foreach ($composition_terms as $term) {
+            if (!is_object($term) || empty($term->description)) {
+                continue;
+            }
+            $desc = trim((string)$term->description);
+            if ($desc !== '') {
+                return [
+                    'source' => 'composition',
+                    'label' => (string)($term->name ?? ''),
+                    'html' => swac_format_category_use_text($desc, $product_title),
+                ];
+            }
+        }
+
+        if (is_object($leaf_cat) && !empty($leaf_cat->description)) {
+            $desc = trim((string)$leaf_cat->description);
+            if ($desc !== '') {
+                return [
+                    'source' => 'category',
+                    'label' => (string)($leaf_cat->name ?? ''),
+                    'html' => swac_format_category_use_text($desc, $product_title),
+                ];
+            }
+        }
+
+        return [
+            'source' => '',
+            'label' => '',
+            'html' => '',
+        ];
     }
 }

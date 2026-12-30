@@ -44,7 +44,7 @@ if (!function_exists('swac_seo_get_deepest_term')) {
 if (!function_exists('swac_seo_build_description')) {
     function swac_seo_build_description(int $product_id): string
     {
-        $product_name = get_the_title($product_id);
+        $product_name = html_entity_decode(wp_strip_all_tags((string)get_the_title($product_id)), ENT_QUOTES, 'UTF-8');
         $loc_suffix = (string)apply_filters('swac_seo_location_suffix', '');
 
         $sentences = [];
@@ -96,8 +96,8 @@ if (!function_exists('swac_seo_get_custom_title')) {
             return $title;
         }
 
-        $product_name = get_the_title($product_id);
-        $store_name = get_bloginfo('name') ?: 'Store';
+        $product_name = html_entity_decode(wp_strip_all_tags((string)get_the_title($product_id)), ENT_QUOTES, 'UTF-8');
+        $store_name = html_entity_decode(wp_strip_all_tags((string)(get_bloginfo('name') ?: 'Store')), ENT_QUOTES, 'UTF-8');
         $loc_suffix = (string)apply_filters('swac_seo_location_suffix', '');
 
         if (!empty($loc_suffix)) {
@@ -127,7 +127,7 @@ add_filter('pre_get_document_title', 'swac_seo_get_custom_title', 98);
  * Output OpenGraph and Meta tags
  */
 add_action('wp_head', function () {
-    if (is_search()) {
+    if (is_search() || (isset($_GET['generic']) && (string)wp_unslash($_GET['generic']) === '1')) {
         echo '<meta name="robots" content="noindex, follow">' . "\n";
         return;
     }
@@ -176,7 +176,7 @@ if (!function_exists('swac_seo_print_jsonld')) {
     function swac_seo_print_jsonld(array $schema): void
     {
         echo '<script type="application/ld+json">' . "\n";
-        echo wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        echo wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_PRETTY_PRINT);
         echo "\n" . '</script>' . "\n";
     }
 }
@@ -202,19 +202,36 @@ add_action('wp_head', function () {
     $img_url = get_the_post_thumbnail_url($product_id, 'large') ?: '';
     $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : '';
 
+    $offer = array_filter([
+        '@type' => 'Offer',
+        'url' => $permalink,
+        'priceCurrency' => $currency !== '' ? $currency : null,
+        'price' => number_format($price, 2, '.', ''),
+        'availability' => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    ], static fn($v) => $v !== null);
+
+    $price_valid_until = (string)apply_filters('swac_seo_price_valid_until', '', $product);
+    if ($price_valid_until !== '') {
+        $offer['priceValidUntil'] = $price_valid_until;
+    }
+
+    $shipping_details = apply_filters('swac_seo_shipping_details', null, $product);
+    if (is_array($shipping_details) && !empty($shipping_details)) {
+        $offer['shippingDetails'] = $shipping_details;
+    }
+
+    $return_policy = apply_filters('swac_seo_return_policy', null, $product);
+    if (is_array($return_policy) && !empty($return_policy)) {
+        $offer['hasMerchantReturnPolicy'] = $return_policy;
+    }
+
     $schema = [
         '@context' => 'https://schema.org/',
         '@type' => 'Product',
         'name' => $product->get_name(),
         'description' => swac_seo_build_description($product_id),
         'sku' => $sku,
-        'offers' => array_filter([
-            '@type' => 'Offer',
-            'url' => $permalink,
-            'priceCurrency' => $currency !== '' ? $currency : null,
-            'price' => number_format($price, 2, '.', ''),
-            'availability' => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        ], static fn($v) => $v !== null),
+        'offers' => $offer,
     ];
 
     if (!empty($img_url)) {

@@ -84,7 +84,9 @@
         if (clean.length < 3) return null;
 
         const zonesData = customZones || safeWindow.swacZones || {};
-        const isGated = Boolean(zonesData.gated || (zonesData.same_day_pins && zonesData.same_day_pins.length > 0));
+        const isGated = typeof zonesData.gated === 'boolean'
+            ? zonesData.gated
+            : Boolean(zonesData.same_day_pins && zonesData.same_day_pins.length > 0);
 
         // Always-free postal codes are always allowed for delivery
         if (isAlwaysFreePincode(clean, customZones, customConfig)) {
@@ -163,14 +165,16 @@
 
         // 1. Weekend Window: Saturday cutoff to Sunday 11:59:59 PM
         if (day === 0 || (day === 6 && hour >= cutoffHour)) {
-            return `Order now to get it by Monday (${getKolkataFormattedDate(istDate, day === 0 ? 1 : 2)})`;
+            const dateStr = getKolkataFormattedDate(istDate, day === 0 ? 1 : 2);
+            return msgs.weekend ? `${msgs.weekend} (${dateStr})` : `Order now to get it by Monday (${dateStr})`;
         }
         // 2. Morning Cutoff Window: Monday through Saturday, before cutoffHour
         if (hour < cutoffHour) {
             return msgMorning;
         }
         // 3. Weekday Afternoon/Evening: Monday through Friday, 12:00 PM to 11:59:59 PM
-        return `Order now to receive it by tomorrow (${getKolkataFormattedDate(istDate, 1)})`;
+        const tomorrowStr = getKolkataFormattedDate(istDate, 1);
+        return msgs.afternoon ? `${msgs.afternoon} (${tomorrowStr})` : `Order now to receive it by tomorrow (${tomorrowStr})`;
     }
 
     function getDeliveryCutoffMessage(customNow, customConfig) {

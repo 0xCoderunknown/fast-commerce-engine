@@ -325,6 +325,7 @@
     }
 
     function refreshLoyaltySection() {
+        if (!safeDoc) return;
         const section = safeDoc.getElementById('swac-loyalty-section');
         const totalsSection = safeDoc.getElementById('swac-totals-section');
         if (!section) return;
@@ -572,9 +573,9 @@
             card.className = 'swac-loyalty-card swac-loyalty-card--shipping';
             card.innerHTML = `
                 <div class="swac-loyalty-body">
-                    &#128666; Add <strong>&#8377;${shipGap}</strong> more to get <strong>FREE Delivery</strong>!
+                    &#128666; Add <strong>${escHtml(fmtInr(shipGap))}</strong> more to get <strong>FREE Delivery</strong>!
                     <div style="font-size:11px;color:#0369a1;margin-top:3px;">
-                        Standard delivery fee is &#8377;${shipCharge} for orders under &#8377;${freeAt}.
+                        Standard delivery fee is ${escHtml(fmtInr(shipCharge))} for orders under ${escHtml(fmtInr(freeAt))}.
                     </div>
                 </div>
             `;
@@ -601,9 +602,9 @@
             card.className = 'swac-loyalty-card swac-loyalty-card--nudge';
             card.innerHTML = `
                 <div class="swac-loyalty-body">
-                    &#128138; Add <strong>&#8377;${gap}</strong> more to unlock
+                    &#128138; Add <strong>${escHtml(fmtInr(gap))}</strong> more to unlock
                     <strong>${escHtml(itemLabel)}</strong>
-                    worth &#8377;${itemWorth} for just &#8377;${itemPrice}!
+                    worth ${escHtml(fmtInr(itemWorth))} for just ${escHtml(fmtInr(itemPrice))}!
                 </div>
             `;
             container.appendChild(card);
@@ -612,7 +613,7 @@
             card.innerHTML = `
                 <div class="swac-loyalty-heading">&#127881; Loyalty offer added.</div>
                 <div class="swac-loyalty-body">
-                    <strong>${escHtml(itemLabel)}</strong> added for &#8377;${itemPrice}.
+                    <strong>${escHtml(itemLabel)}</strong> added for ${escHtml(fmtInr(itemPrice))}.
                 </div>
                 <div class="swac-loyalty-actions">
                     <button id="swac-loyalty-remove" class="swac-loyalty-btn swac-loyalty-btn--remove" aria-label="Remove loyalty offer">Remove</button>
@@ -674,7 +675,7 @@
 
     function updateSendButton() {
         if (!safeDoc) return;
-        const btn = safeDoc.getElementById('swac-send-btn');
+        const btn = safeDoc.getElementById('swac-send-order');
         if (!btn) return;
 
         const cart = getCart();
@@ -822,17 +823,17 @@
         safeDoc.getElementById('swac-drawer-overlay')?.addEventListener('click', closeDrawer);
 
         // Header Clear Cart
-        safeDoc.getElementById('swac-drawer-clear-btn')?.addEventListener('click', function () {
+        safeDoc.getElementById('swac-clear-cart')?.addEventListener('click', function () {
             if (getCart().length > 0) showClearConfirm();
         });
         safeDoc.getElementById('swac-clear-cancel')?.addEventListener('click', hideClearConfirm);
-        safeDoc.getElementById('swac-clear-accept')?.addEventListener('click', function () {
+        safeDoc.getElementById('swac-clear-proceed')?.addEventListener('click', function () {
             clearCart();
             hideClearConfirm();
         });
 
         // WhatsApp Order Button
-        safeDoc.getElementById('swac-send-btn')?.addEventListener('click', function (e) {
+        safeDoc.getElementById('swac-send-order')?.addEventListener('click', function (e) {
             const api = getCartApi();
             if (api && typeof api.sendOrderToWhatsApp === 'function') {
                 api.sendOrderToWhatsApp(e);

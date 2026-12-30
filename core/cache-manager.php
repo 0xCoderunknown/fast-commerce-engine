@@ -105,7 +105,8 @@ if (!function_exists('swac_on_product_save')) {
         }
 
         // Purge custom taxonomy term archives associated with this product
-        $taxonomies = (array)apply_filters('swac_cache_purge_taxonomies', ['product_cat', 'product_brand']);
+        $brand_tax = defined('SWAC_TAX_BRAND') ? SWAC_TAX_BRAND : 'product_brand';
+        $taxonomies = (array)apply_filters('swac_cache_purge_taxonomies', ['product_cat', $brand_tax]);
 
         foreach ($taxonomies as $tax) {
             $terms = function_exists('swac_get_product_terms_memoized')
@@ -133,9 +134,6 @@ add_action('save_post_product', 'swac_on_product_save', 10, 1);
 add_action('pmxi_before_post_import', static function (): void {
     $GLOBALS['swac_in_wpai_post_import'] = true;
 }, 10);
-add_action('pmxi_saved_post', static function (): void {
-    $GLOBALS['swac_in_wpai_post_import'] = false;
-}, 10);
 add_action('pmxi_after_xml_import', static function (): void {
     $GLOBALS['swac_in_wpai_post_import'] = false;
     swac_flush_explore_transients();
@@ -143,7 +141,8 @@ add_action('pmxi_after_xml_import', static function (): void {
 
 // Register dynamic taxonomy purge hooks
 add_action('init', function () {
-    $taxonomies = (array)apply_filters('swac_cache_purge_taxonomies', ['product_cat', 'product_brand']);
+    $brand_tax = defined('SWAC_TAX_BRAND') ? SWAC_TAX_BRAND : 'product_brand';
+    $taxonomies = (array)apply_filters('swac_cache_purge_taxonomies', ['product_cat', $brand_tax]);
     foreach ($taxonomies as $tax) {
         add_action("edited_{$tax}", 'swac_on_taxonomy_change', 10, 3);
         add_action("delete_{$tax}", 'swac_on_taxonomy_change', 10, 3);

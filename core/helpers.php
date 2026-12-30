@@ -30,7 +30,7 @@ if (!function_exists('swac_get_currency_symbol')) {
                 return $wc_symbol;
             }
         }
-        return '₹';
+        return '$';
     }
 }
 
@@ -178,6 +178,10 @@ if (!function_exists('swac_is_page_builder_preview')) {
     {
         if (function_exists('is_customize_preview') && is_customize_preview()) {
             return true;
+        }
+
+        if (!function_exists('is_user_logged_in') || !is_user_logged_in() || !current_user_can('edit_posts')) {
+            return false;
         }
 
         // Elementor, Bricks, Divi, Oxygen, Beaver Builder query signatures
