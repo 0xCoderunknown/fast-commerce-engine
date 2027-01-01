@@ -115,7 +115,7 @@ if (function_exists('swac_is_private_catalog') && swac_is_private_catalog()) {
 if (swac_is_lockdown_enabled('heartbeat_comments')) {
     add_action('init', function () {
         if (!is_admin()) {
-            wp_deregister_script('heartbeat');
+            wp_dequeue_script('heartbeat');
         }
     }, 1);
 
@@ -278,38 +278,30 @@ if (swac_is_lockdown_enabled('script_dequeue')) {
         wp_dequeue_style('photoswipe');
         wp_dequeue_style('photoswipe-default-skin');
 
+        // NOTE: Use wp_dequeue_* ONLY (never wp_deregister_*) on WP/WC handles so WordPress 6.9.1+
+        // never emits _doing_it_wrong notices when a script declares one of these as a dependency.
         wp_dequeue_script('wp-embed');
-        wp_deregister_script('wp-embed');
 
         if (!is_user_logged_in()) {
             wp_dequeue_style('dashicons');
-            wp_deregister_style('dashicons');
         }
 
         wp_dequeue_script('wc-order-attribution');
-        wp_deregister_script('wc-order-attribution');
         wp_dequeue_script('sourcebuster-js');
-        wp_deregister_script('sourcebuster-js');
 
         wp_dequeue_script('wc-cart-fragments');
-        wp_deregister_script('wc-cart-fragments');
 
         wp_dequeue_script('selectWoo');
         wp_dequeue_style('select2');
 
         wp_dequeue_script('wc-password-strength-meter');
-        wp_deregister_script('wc-password-strength-meter');
 
         wp_dequeue_script('zxcvbn-async');
-        wp_deregister_script('zxcvbn-async');
 
         wp_dequeue_script('wc-checkout');
-        wp_deregister_script('wc-checkout');
 
         wp_dequeue_script('wc-address-i18n');
-        wp_deregister_script('wc-address-i18n');
 
         wp_dequeue_script('wc-add-to-cart');
-        wp_deregister_script('wc-add-to-cart');
     }, 100);
 }

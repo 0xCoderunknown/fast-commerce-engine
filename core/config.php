@@ -282,6 +282,11 @@ if (!function_exists('swac_get_config')) {
             // Prescription note: pharmacy module concern — set via swac_commerce_config filter when pharmacy module is active.
             'prescription_note_enabled' => false,
             'prescription_note' => '',
+            // First-order WhatsApp location reminder (shown when localStorage swac_last_order is empty).
+            'location_note_enabled' => true,
+            'location_note' => function_exists('__')
+                ? __('📍 *1st Order?* Remember to share your current location on WhatsApp (tap 📎 → *Location*).', 'fast-commerce-engine')
+                : '📍 *1st Order?* Remember to share your current location on WhatsApp (tap 📎 → *Location*).',
             'loyalty' => [
                 'enabled' => (bool)SWAC_LOYALTY_ENABLED,
                 'threshold' => (int)SWAC_LOYALTY_THRESHOLD,

@@ -116,6 +116,8 @@ add_action('wp_enqueue_scripts', function () {
             'is_admin' => current_user_can('manage_woocommerce'),
             'prescription_note_enabled' => (bool)$cfg['prescription_note_enabled'],
             'prescription_note' => $cfg['prescription_note'],
+            'location_note_enabled' => isset($cfg['location_note_enabled']) ? (bool)$cfg['location_note_enabled'] : true,
+            'location_note' => $cfg['location_note'] ?? '',
             'max_cart_items' => (int)($cfg['max_cart_items'] ?? 10),
             'max_qty_per_item' => (int)($cfg['max_qty_per_item'] ?? 10),
             'enable_oos_inquiry' => defined('SWAC_ENABLE_OOS_INQUIRY') ? (bool)SWAC_ENABLE_OOS_INQUIRY : true,

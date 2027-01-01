@@ -1,6 +1,6 @@
-# Stateless WhatsApp Commerce: Architecture Deep Dive
+# Fast Commerce Engine: Architecture Deep Dive
 
-This document is the **definitive architectural source of truth** for **Stateless WhatsApp Commerce for WooCommerce**.
+This document is the **definitive architectural source of truth** for **Fast Commerce Engine**.
 It details the internal design, caching mechanics, and client-side state machine that enable
 the plugin to operate as a high-speed, zero-session catalog.
 
@@ -98,6 +98,7 @@ When the user clicks "Send Order on WhatsApp":
     - Itemized list with quantities and unit prices
     - MRP Subtotal, Savings, Delivery Fee, and Net Payable
     - Delivery Address & Postal Code
+    - Optional pharmacy Rx note (when enabled and cart contains `[Rx]` items) and 1st-order WhatsApp location-sharing reminder (when `swac_last_order` is empty and `location_note_enabled` is true)
 3. The string is encoded with standard URL serialization and opened via the configured WhatsApp gateway (
    default: `https://api.whatsapp.com/send?phone={phone}&text={encoded_message}`
    or `https://wa.me/{phone}?text={encoded_message}`), allowing the customer to review and transmit the order directly

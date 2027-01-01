@@ -9,6 +9,16 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 
 ---
 
+## [Unreleased]
+
+### Added
+- **1st-Order WhatsApp Location Reminder (`core/config.php`, `frontend/enqueue.php`, `assets/js/wa_cart.js`, `assets/js/order-serializer.js`)**: Appends a toggleable `location_note` reminder asking first-time customers (`swac_last_order` empty) to share their live WhatsApp location, alongside (not replacing) the existing pharmacy Rx note.
+
+### Fixed
+- **WordPress 6.9.1+ Handle Dequeue Compatibility (`core/system-cleanup.php`)**: Replaced all 11 `wp_deregister_script` / `wp_deregister_style` calls with `wp_dequeue_*` only to avoid `_doing_it_wrong` dependency notices.
+
+---
+
 ## [1.2.0] — 30-12-2026
 
 ### Added

@@ -1,6 +1,6 @@
-# Contributing to Stateless WhatsApp Commerce
+# Contributing to Fast Commerce Engine
 
-Thank you for your interest in contributing to **Stateless WhatsApp Commerce for WooCommerce**! We are committed to
+Thank you for your interest in contributing to **Fast Commerce Engine**! We are committed to
 maintaining a high-performance, vendor-neutral, zero-session architecture for modern headless and catalog commerce.
 
 This project is Free and Open Source Software (FOSS) released under the **GNU General Public License v2.0 or later (GPL-2.0+)**.
@@ -19,10 +19,10 @@ Before creating or proposing changes, consult the authoritative documentation so
 
 | Document | Purpose |
 |:---|:---|
-| **[docs/architecture.md](docs/architecture.md)** | Technical deep-dive on zero-session caching, client-side reconciliation, and instant catalog search. |
-| **[docs/shortcodes.md](docs/shortcodes.md)** | Definitive shortcode dictionary, attributes, defaults, and usage examples. |
-| **[AGENTS.md](AGENTS.md)** | Architectural invariants, subsystem map, and state keys for AI agents and maintainers. |
-| **[CHANGELOG.md](CHANGELOG.md)** | Release notes following Keep a Changelog in `DD-MM-YYYY` format. |
+| **[docs/architecture.md](architecture.md)** | Technical deep-dive on zero-session caching, client-side reconciliation, and instant catalog search. |
+| **[docs/shortcodes.md](shortcodes.md)** | Definitive shortcode dictionary, attributes, defaults, and usage examples. |
+| **[AGENTS.md](../AGENTS.md)** | Architectural invariants, subsystem map, and state keys for AI agents and maintainers. |
+| **[CHANGELOG.md](../CHANGELOG.md)** | Release notes following Keep a Changelog in `DD-MM-YYYY` format. |
 
 ---
 

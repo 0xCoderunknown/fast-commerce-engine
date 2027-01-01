@@ -69,4 +69,31 @@ describe('Delimiter Safety & WhatsApp Message Serialization', () => {
         // Decoding should restore the exact original message
         assert.equal(decodeURIComponent(encoded), rawMessage);
     });
+
+    test('should include 1st-order location reminder alongside Rx note when no prior order exists', () => {
+        waCart.setRuntimeConfig({
+            name: 'Test Pharmacy',
+            currencySymbol: '₹',
+            prescriptionNoteEnabled: true,
+            prescriptionNote: 'Rx note required.',
+            locationNoteEnabled: true
+        });
+        const cart = [{id: 2, name: 'Amoxicillin', salePrice: 150, mrp: 150, qty: 1, isRx: true}];
+        const msg = waCart.buildOrderMessage(cart, {name: 'Alice', address: 'Main St', pincode: '781001'});
+
+        assert.ok(msg.includes('Rx note required.'), 'Rx note must remain when enabled and cart has Rx item');
+        assert.ok(msg.includes('share your current location on WhatsApp'), '1st-order location reminder must appear');
+    });
+
+    test('should omit 1st-order location reminder when disabled via config', () => {
+        waCart.setRuntimeConfig({
+            name: 'Test Store',
+            currencySymbol: '₹',
+            locationNoteEnabled: false
+        });
+        const cart = [{id: 3, name: 'Vitamin C', salePrice: 100, mrp: 100, qty: 1}];
+        const msg = waCart.buildOrderMessage(cart, {name: 'Bob', address: 'Park Ave', pincode: '781001'});
+
+        assert.equal(msg.includes('share your current location'), false);
+    });
 });

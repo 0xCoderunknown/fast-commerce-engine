@@ -3,7 +3,7 @@
 > Stateless WhatsApp Commerce for WooCommerce
 
 [![License: GPL v2+](https://img.shields.io/badge/License-GPL%20v2%2B-blue.svg)](LICENSE)
-[![WooCommerce: 8.0 - 11.1](https://img.shields.io/badge/WooCommerce-8.0%20--%2011.1-purple.svg)](https://woocommerce.com/)
+[![WooCommerce: 8.0 - 11.9](https://img.shields.io/badge/WooCommerce-8.0%20--%2011.9-purple.svg)](https://woocommerce.com/)
 [![PHP: 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![HPOS: Declared Compatible](https://img.shields.io/badge/HPOS-Declared%20Compatible-success.svg)](https://woocommerce.com/)
 [![Full-Page Cache: Static Friendly](https://img.shields.io/badge/Full--Page%20Cache-Static%20Friendly-brightgreen.svg)](https://www.litespeedtech.com/)
@@ -71,6 +71,7 @@ To set proper operational expectations, store owners should note what this plugi
 - **Static JSON Instant Search**: Generates `wp-content/uploads/swac-search-index.json` on product save/deletion for sub-10ms client-side search with Levenshtein typo tolerance and 1-tap cart additions.
 - **Out-of-Stock WhatsApp Fallback**: Replaces dead "Out of Stock" buttons with an interactive WhatsApp CTA (`.swac-oos-inquiry-btn`) pre-filled with store name, product title, and SKU.
 - **Repeat Last Order (1-Tap Refill)**: Snapshots dispatched carts into `localStorage['swac_last_order']` for 1-tap refill with automatic DOM price reconciliation.
+- **Admin Non-GST Bill Generator**: Built-in `wp-admin` invoice builder (`WooCommerce → Bill Generator`) with private `swac_bill` history and printable A4 PDF output—zero frontend or `WC_Order` overhead.
 - **Private Stealth Shield (`SWAC_PRIVATE_CATALOG`)**: Instant `noindex, nofollow`, `robots.txt` disallows, and sitemap suppression for staging sites.
 - **Optional Modules**: Pharmacy & Clinical (`modules/pharmacy/`), Brand/Category Explore Grids (`modules/explore/`), and Native Schema.org SEO & `/sitemap.xml` (`modules/seo/`).
 
@@ -273,7 +274,7 @@ This repository maintains a strict **single source of truth** architecture. Info
 
 - **WordPress**: 6.2+
 - **PHP**: 8.2+ (strict requirement)
-- **WooCommerce**: 8.0 through 11.1 (HPOS declared compatible)
+- **WooCommerce**: 8.0 through 11.9 (HPOS declared compatible)
 - **Web Server / Full-Page Cache**: LiteSpeed Web Server (LSCache), Nginx (`fastcgi_cache`), Apache, or Cloudflare / Edge CDNs
 - **Database**: MySQL 5.7+ or MariaDB 10.4+
 - **Browser Compatibility**: Chrome, Firefox, Safari, Edge, Android Chrome, Mobile Safari (ES6+ vanilla JavaScript)
@@ -297,7 +298,10 @@ run-tests.cmd
 - `cart-math.test.js`: Subtotal, MRP, savings amount, savings percentage, and loyalty reward additions.
 - `shipping-thresholds.test.js`: Free shipping threshold evaluation, flat shipping fees, and always-free postal code waivers.
 - `delivery-cutoff.test.js`: Timezone cutoff windows (morning same-day, afternoon next-day, weekend Monday cutoff).
-- `delimiter-safety.test.js`: WhatsApp base URL `?`/`&` parameter concatenation, address line-break injection sanitization, and emoji encoding.
+- `delimiter-safety.test.js`: WhatsApp base URL `?`/`&` parameter concatenation, address line-break injection sanitization, emoji encoding, and 1st-order location reminder / Rx note coexistence.
+- `instant-search.test.js`: Normalization, Levenshtein typo tolerance, brand/SKU matching, and out-of-stock detection.
+- `oos-inquiry.test.js`: Out-of-stock WhatsApp inquiry message and URL serialization.
+- `repeat-order.test.js`: `swac_last_order` snapshot, refill, and corruption handling.
 - `modular-engines.test.js`: Isolated validation of `delivery-engine.js` and `cart-math.js` without browser DOM dependencies.
 - `runner.js`: PHP token balance, HPOS compatibility, text domain validation, and session/cookie invariant enforcement.
 

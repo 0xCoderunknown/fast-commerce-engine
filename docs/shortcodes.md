@@ -1,6 +1,6 @@
 # Shortcodes Reference Manual
 
-This document is the **authoritative single source of truth** for all shortcodes available in **Stateless WhatsApp Commerce for WooCommerce**.
+This document is the **authoritative single source of truth** for all shortcodes available in **Fast Commerce Engine**.
 It serves as the definitive reference for visual page builders (Elementor, Bricks), custom theme templates, and store engineers.
 
 > 📖 **Related Documentation**:
@@ -36,6 +36,8 @@ The plugin separates presentation tags into two architectural tiers:
 | `[swac_delivery_notice]` | Timezone-aware dispatch cutoff notice | None |
 | `[swac_stock_status]` | Out-of-stock safety net indicator | None |
 | `[swac_missing_images_finder]` | Low-memory catalog audit report for missing images | `limit` (default: `200`) |
+| `[swac_quick_stock]` | Mobile-first `manage_woocommerce` stock & price editor | None |
+| `[swac_request_item]` | Zero-DB unlisted item WhatsApp request form | `title`, `subtitle`, `item_label`, `placeholder` |
 
 ### Module 1: Explore Directory (`modules/explore/`)
 | Shortcode | Purpose | Key Attributes |
@@ -263,7 +265,9 @@ Dedicated to clinical pharmacy, chemical compositions, and healthcare regulatory
 
 ---
 
-## Module 3: Store Manager Utilities
+## Core Store Manager & Request Components (`frontend/components/`)
+
+Always loaded with the Base Layer (not gated by `modules/`).
 
 ### `[swac_quick_stock]`
 

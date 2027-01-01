@@ -153,6 +153,12 @@
             msg += `\n\n${rxNote}`;
         }
 
+        const locEnabled = cfg.locationNoteEnabled ?? cfg.location_note_enabled ?? true;
+        const locNote = (cfg.locationNote || cfg.location_note || '\uD83D\uDCCD *1st Order?* Remember to share your current location on WhatsApp (tap \uD83D\uDCCE \u2192 *Location*).').trim();
+        if (locEnabled && locNote && deps.isFirstOrder === true) {
+            msg += `\n\n${locNote}`;
+        }
+
         msg += `\n\nPlease confirm my order.`;
 
         return msg;

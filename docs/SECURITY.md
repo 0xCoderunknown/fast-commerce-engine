@@ -4,14 +4,15 @@
 
 | Version | Supported |
 |:--------|:----------|
-| 1.1.x   | ✅ Yes     |
+| 1.2.x   | ✅ Yes     |
+| 1.1.x   | ❌ No      |
 | 1.0.x   | ❌ No      |
 
 ## Reporting a Vulnerability
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-If you believe you have found a security vulnerability in Stateless WhatsApp Commerce, please report it privately:
+If you believe you have found a security vulnerability in Fast Commerce Engine, please report it privately:
 
 1. **GitHub Private Vulnerability Reporting**: Use the [Security Advisories](../../security/advisories/new) feature on
    this repository to submit a report confidentially.

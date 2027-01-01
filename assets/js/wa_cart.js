@@ -177,6 +177,16 @@
             ? wa.prescription_note.trim()
             : "";
 
+        const isLocationNoteEnabled = (function () {
+            if (typeof wa.location_note_enabled === 'boolean') return wa.location_note_enabled;
+            if (typeof wa.location_note_enabled === 'string') return wa.location_note_enabled !== 'false' && wa.location_note_enabled !== '0' && wa.location_note_enabled !== '';
+            if (typeof wa.location_note_enabled === 'number') return wa.location_note_enabled !== 0;
+            return true;
+        })();
+        const locationNote = (typeof wa.location_note === 'string')
+            ? wa.location_note.trim()
+            : '';
+
         return {
             number: wa.number || wa.phone_number || '',
             name: wa.name || wa.store_name || 'Store',
@@ -195,6 +205,8 @@
             cutoff_hour: (typeof wa.cutoff_hour === 'number') ? wa.cutoff_hour : 12,
             prescriptionNoteEnabled: isPrescriptionNoteEnabled,
             prescriptionNote: prescriptionNote,
+            locationNoteEnabled: isLocationNoteEnabled,
+            locationNote: locationNote,
             loyalty: {
                 enabled: isLoyEnabled,
                 threshold: parseFloat(loy.threshold) || 0,
@@ -505,6 +517,8 @@
         const serializer = getOrderSerializer();
         const loyaltyChoice = getDrawerUI()?.getLoyaltyChoice() || null;
         if (serializer && typeof serializer.buildOrderMessage === 'function') {
+            const lastOrder = getLastOrder();
+            const isFirstOrder = !lastOrder || !Array.isArray(lastOrder.items) || lastOrder.items.length === 0;
             return serializer.buildOrderMessage(cart, details, {
                 config: CONFIG,
                 formatPrice: fmtInr,
@@ -512,6 +526,7 @@
                 isLoyaltyActive: isLoyaltyActive,
                 loyaltyChoice: loyaltyChoice,
                 getDeliveryEstimate: getDeliveryEstimate,
+                isFirstOrder: isFirstOrder,
             });
         }
         return '';

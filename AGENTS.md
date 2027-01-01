@@ -21,11 +21,11 @@ Zero-session WooCommerce catalog + `localStorage` WhatsApp checkout. Docs: `READ
 - **Search/Beacon**: `core/{search-indexer,beacon-log}.php`, `assets/js/instant-search.js`
 - **Frontend**: `frontend/enqueue.php`, `frontend/components/{cart-drawer,whatsapp-button,quick-stock,request-item}.php`, `frontend/{single,archive}/*`
 - **JS (0-dep)**: `assets/js/{wa_cart,drawer-ui,delivery-engine,cart-math,order-serializer,quick-stock,request-form}.js`
-- **Admin**: `backend/{settings-page,admin-tools,product-editor,taxonomy-ui}.php`
+- **Admin**: `backend/{settings-page,admin-tools,product-editor,taxonomy-ui,bill-generator}.php`, `assets/js/admin-billing.js`
 - **Modules**: `modules/{pharmacy,explore,seo}/`
 - **Integrations/Build**: `integrations/{ssl-security,wp-all-import}.php`, `scripts/package-plugin.js` (`npm run build`)
 
 ## State Keys
 - `localStorage`: `swac_cart`, `swac_last_order`, `swac_customer_details`
-- `wp_options`: `swac_store_phone`, `swac_store_name`, `swac_city_name`, `swac_free_shipping_at`, `swac_shipping_charge`, `swac_order_disclaimer`, `swac_always_free_shipping_postal_codes`, `swac_delivery_cutoff_hour`, `swac_delivery_gated`, `swac_max_cart_items`, `swac_max_qty_per_item`, `swac_enable_beacon_log`, `swac_beacon_table_version`, `swac_search_index_version`, `swac_explore_cache_version`, `swac_cron_cleaned`
+- `wp_options`: `swac_store_phone`, `swac_store_name`, `swac_city_name`, `swac_free_shipping_at`, `swac_shipping_charge`, `swac_order_disclaimer`, `swac_always_free_shipping_postal_codes`, `swac_delivery_cutoff_hour`, `swac_delivery_gated`, `swac_max_cart_items`, `swac_max_qty_per_item`, `swac_enable_beacon_log`, `swac_beacon_table_version`, `swac_search_index_version`, `swac_explore_cache_version`, `swac_cron_cleaned`, `swac_billing_customers`, `swac_billing_last_no`
 - Table (optional): `{$wpdb->prefix}swac_beacon_logs`
