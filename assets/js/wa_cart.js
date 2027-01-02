@@ -98,6 +98,8 @@
     }
 
     // ── Persistent Customer / Delivery Metadata ──────────────────────────────
+    const SAVED_DATA_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days (storage limitation)
+
     function getCustomerDetails() {
         try {
             const raw = safeStorage.getItem(CUSTOMER_STORAGE_KEY);
@@ -105,6 +107,10 @@
             if (raw) {
                 const data = JSON.parse(raw);
                 if (data && typeof data === 'object' && !Array.isArray(data)) {
+                    if (data.updatedAt && (Date.now() - data.updatedAt) > SAVED_DATA_TTL_MS) {
+                        safeStorage.removeItem(CUSTOMER_STORAGE_KEY);
+                        return null;
+                    }
                     details = {
                         name: (data.name || '').trim(),
                         address: (data.address || '').trim(),
@@ -129,7 +135,8 @@
                 address: (details.address || '').trim(),
                 landmark: (details.landmark || '').trim(),
                 area: (details.area || '').trim(),
-                pincode: (details.pincode || '').trim()
+                pincode: (details.pincode || '').trim(),
+                updatedAt: Date.now()
             };
             safeStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(clean));
             return clean;
@@ -137,6 +144,19 @@
             warnStorageError('saveCustomerDetails', e);
             return details;
         }
+    }
+
+    function clearSavedCustomerData() {
+        try {
+            safeStorage.removeItem(CUSTOMER_STORAGE_KEY);
+            safeStorage.removeItem(LAST_ORDER_KEY);
+        } catch (e) {
+            warnStorageError('clearSavedCustomerData', e);
+        }
+        getDrawerUI()?.resetAddressDraft?.();
+        refreshUI();
+        getDrawerUI()?.renderDrawerItems?.();
+        showToast('Saved address and last order removed from this device.');
     }
 
     // ── Delivery Service Zones & Pincode Gate (Delegated to delivery-engine.js) ──
@@ -207,6 +227,7 @@
             prescriptionNote: prescriptionNote,
             locationNoteEnabled: isLocationNoteEnabled,
             locationNote: locationNote,
+            privacyUrl: (typeof wa.privacy_url === 'string') ? wa.privacy_url.trim() : '',
             loyalty: {
                 enabled: isLoyEnabled,
                 threshold: parseFloat(loy.threshold) || 0,
@@ -376,6 +397,10 @@
             const raw = safeStorage.getItem(LAST_ORDER_KEY);
             if (!raw) return null;
             const parsed = JSON.parse(raw);
+            if (parsed && !Array.isArray(parsed) && parsed.timestamp && (Date.now() - parsed.timestamp) > SAVED_DATA_TTL_MS) {
+                safeStorage.removeItem(LAST_ORDER_KEY);
+                return null;
+            }
             if (Array.isArray(parsed)) {
                 return { items: parsed, timestamp: 0 };
             }
@@ -857,6 +882,7 @@
         reconcileDomPrices,
         getCustomerDetails,
         saveCustomerDetails,
+        clearSavedCustomerData,
         computeCartTotals,
         evaluateDeliveryZone,
         isAlwaysFreePincode,
@@ -905,6 +931,9 @@
             getLastOrder,
             refillFromLastOrder,
             saveLastOrder,
+            getCustomerDetails,
+            saveCustomerDetails,
+            clearSavedCustomerData,
             reconcileDomPrices,
             CONFIG,
             setRuntimeConfig: function (cfg) {

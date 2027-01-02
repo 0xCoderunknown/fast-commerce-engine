@@ -40,8 +40,10 @@ This plugin is a frontend-heavy, zero-session WooCommerce extension. Key areas o
 - Input sanitization and output escaping in PHP templates
 - `localStorage` cart data handling in client scripts
 - WhatsApp URL construction and customer-entered data encoding
-- Capability checks (`manage_woocommerce`) and WP REST nonce verification on admin tools, settings, and `[swac_quick_stock]`
+- Capability checks (`manage_woocommerce`) and WP REST nonce verification on admin tools, settings, bill generator, and `[swac_quick_stock]`
+- Private `swac_bill` CPT isolation (`can_export => false`), `_swac_bill_payload` storage, and WP Privacy Tools exporters/erasers
 - Rate limiting and input sanitization on `POST /wp-json/swac/v1/beacon-log`
+- Defensive HTTP security headers (`Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, opt-in HSTS) in `integrations/ssl-security.php`
 - `$wpdb` query safety in the sitemap generator, beacon log, and uninstall routine
 
 ## Out of Scope

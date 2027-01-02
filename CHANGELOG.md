@@ -12,9 +12,13 @@ All release dates strictly follow the Indian standard date format: **`DD-MM-YYYY
 ## [Unreleased]
 
 ### Added
+- **DPDP / Privacy & Erasure Controls (`backend/bill-generator.php`, `core/beacon-log.php`, `assets/js/wa_cart.js`, `assets/js/drawer-ui.js`, `frontend/enqueue.php`, `frontend/components/request-item.php`, `integrations/ssl-security.php`)**: Added WordPress personal data exporter/eraser hooks for `swac_billing_customers` / `swac_bill` (reading `_swac_bill_payload` meta first, erasing drafts, retaining issued bills with filterable `swac_billing_retention_message`, and setting `can_export => false`) and `wp_swac_beacon_logs` (matching exact case-insensitive `customer_name`), 30-day TTL on `swac_customer_details` and `swac_last_order`, a **"Forget saved address & last order"** erasure button (`clearSavedCustomerData()`), neutral pre-collection WhatsApp/Meta privacy notices (linking to `get_privacy_policy_url()` when set), and filterable defensive HTTP security headers (`Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, opt-in `Strict-Transport-Security` via `swac_send_hsts_header`).
 - **1st-Order WhatsApp Location Reminder (`core/config.php`, `frontend/enqueue.php`, `assets/js/wa_cart.js`, `assets/js/order-serializer.js`)**: Appends a toggleable `location_note` reminder asking first-time customers (`swac_last_order` empty) to share their live WhatsApp location, alongside (not replacing) the existing pharmacy Rx note.
 
 ### Fixed
+- **Standalone Request Form Dependency (`frontend/enqueue.php`, `frontend/components/request-item.php`)**: Registered `swac-delivery-engine` unconditionally and guarded `[swac_request_item]` script dependency with `wp_script_is('swac-delivery-engine', 'registered')` so disabling cart assets never silently drops `request-form.js`.
+- **Address Cancel Button Guard (`assets/js/drawer-ui.js`)**: Matched edit-mode `Cancel` visibility condition to preview mode (`saved.name && saved.address && saved.pincode`).
+- **Opt-In Address Persistence (`assets/js/drawer-ui.js`)**: Changed cart address `saveDefault` checkbox default from `true` to `false` so addresses are only saved when explicitly opted in.
 - **WordPress 6.9.1+ Handle Dequeue Compatibility (`core/system-cleanup.php`)**: Replaced all 11 `wp_deregister_script` / `wp_deregister_style` calls with `wp_dequeue_*` only to avoid `_doing_it_wrong` dependency notices.
 
 ---

@@ -39,7 +39,7 @@ Any code submitted to this repository **must strictly honor** these non-negotiab
 3. **Public FOSS & Vendor Neutrality**:
     - All business logic, store names, phone numbers, delivery zones, and currency symbols must be generic or filterable via WordPress hooks.
     - Never hardcode proprietary tokens, client phone numbers, private store names, or specific delivery routes.
-4. **WooCommerce 11.x & HPOS Strict Compliance**:
+4. **WooCommerce 8.0–11.x & HPOS Strict Compliance**:
     - All code must support High-Performance Order Storage (HPOS). Direct SQL queries against `wp_posts` for order data are strictly prohibited.
 5. **PHP 8.2+ Strict Typing & Null Safety**:
     - Always declare return types where possible.

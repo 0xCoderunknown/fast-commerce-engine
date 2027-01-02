@@ -61,4 +61,35 @@ describe('Repeat Last Order (1-Tap Cart Refill)', () => {
         // When empty array passed, saveLastOrder ignores it
         assert.equal(typeof waCart.refillFromLastOrder, 'function');
     });
+
+    test('should persist customer details with updatedAt, expire after 30 days, and clear saved data', () => {
+        const saved = waCart.saveCustomerDetails({
+            name: 'Alice',
+            address: '123 Main St',
+            pincode: '781001'
+        });
+        assert.equal(saved.name, 'Alice');
+        assert.ok(saved.updatedAt > 0);
+        assert.equal(waCart.getCustomerDetails().name, 'Alice');
+
+        waCart.saveLastOrder([{id: '301', name: 'Soap', price: '₹40', salePrice: 40, mrp: 40, qty: 1}]);
+        assert.ok(waCart.getLastOrder());
+
+        // Advance clock by 31 days to verify 30-day TTL expiration
+        const realNow = Date.now;
+        try {
+            Date.now = () => realNow() + (31 * 24 * 60 * 60 * 1000);
+            assert.equal(waCart.getCustomerDetails(), null);
+            assert.equal(waCart.getLastOrder(), null);
+        } finally {
+            Date.now = realNow;
+        }
+
+        // Clear removes both saved customer details and last order immediately
+        waCart.saveCustomerDetails({name: 'Bob', address: '456 Oak Ave', pincode: '781002'});
+        waCart.saveLastOrder([{id: '302', name: 'Shampoo', price: '₹90', salePrice: 90, mrp: 90, qty: 1}]);
+        waCart.clearSavedCustomerData();
+        assert.equal(waCart.getCustomerDetails(), null);
+        assert.equal(waCart.getLastOrder(), null);
+    });
 });

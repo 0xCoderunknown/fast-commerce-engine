@@ -232,3 +232,92 @@ if (!function_exists('swac_render_beacon_logs_tab')) {
         <?php endif;
     }
 }
+
+// ── WordPress Privacy Tools Integration (Exporter & Eraser) ─────────────────
+
+add_filter('wp_privacy_personal_data_exporters', static function (array $exporters): array {
+    $exporters['swac-beacon-logs'] = [
+        'exporter_friendly_name' => __('Fast Commerce Beacon Logs', 'fast-commerce-engine'),
+        'callback' => static function (string $identifier, int $page = 1): array {
+            $needle = strtolower(trim($identifier));
+            if ($needle === '') {
+                return ['data' => [], 'done' => true];
+            }
+
+            global $wpdb;
+            $table = swac_get_beacon_table_name();
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+                return ['data' => [], 'done' => true];
+            }
+
+            $limit = 200;
+            $offset = (max(1, $page) - 1) * $limit;
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT id, created_at, customer_name, pincode, area, address, total_amount, items_count, items_summary FROM {$table} WHERE LOWER(customer_name) = %s ORDER BY id ASC LIMIT %d OFFSET %d",
+                    $needle,
+                    $limit,
+                    $offset
+                ),
+                ARRAY_A
+            );
+
+            $export_items = [];
+            foreach ((array)$rows as $row) {
+                $export_items[] = [
+                    'group_id' => 'swac-beacon-logs',
+                    'group_label' => __('WhatsApp Order Beacon Logs', 'fast-commerce-engine'),
+                    'item_id' => 'swac-beacon-' . (int)$row['id'],
+                    'data' => [
+                        ['name' => 'Timestamp', 'value' => (string)$row['created_at']],
+                        ['name' => 'Customer Name', 'value' => (string)$row['customer_name']],
+                        ['name' => 'Postal Code', 'value' => (string)$row['pincode']],
+                        ['name' => 'Area', 'value' => (string)$row['area']],
+                        ['name' => 'Address', 'value' => (string)$row['address']],
+                        ['name' => 'Items', 'value' => (string)$row['items_summary']],
+                        ['name' => 'Total', 'value' => (string)$row['total_amount']],
+                    ],
+                ];
+            }
+
+            return [
+                'data' => $export_items,
+                'done' => count((array)$rows) < $limit,
+            ];
+        },
+    ];
+    return $exporters;
+});
+
+add_filter('wp_privacy_personal_data_erasers', static function (array $erasers): array {
+    $erasers['swac-beacon-logs'] = [
+        'eraser_friendly_name' => __('Fast Commerce Beacon Logs', 'fast-commerce-engine'),
+        'callback' => static function (string $identifier, int $page = 1): array {
+            $needle = strtolower(trim($identifier));
+            if ($needle === '' || $page > 1) {
+                return ['items_removed' => false, 'items_retained' => false, 'messages' => [], 'done' => true];
+            }
+
+            global $wpdb;
+            $table = swac_get_beacon_table_name();
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+                return ['items_removed' => false, 'items_retained' => false, 'messages' => [], 'done' => true];
+            }
+
+            $deleted = $wpdb->query(
+                $wpdb->prepare(
+                    "DELETE FROM {$table} WHERE LOWER(customer_name) = %s",
+                    $needle
+                )
+            );
+
+            return [
+                'items_removed' => is_int($deleted) && $deleted > 0,
+                'items_retained' => false,
+                'messages' => [],
+                'done' => true,
+            ];
+        },
+    ];
+    return $erasers;
+});

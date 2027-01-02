@@ -35,7 +35,8 @@ if (!function_exists('swac_request_item_shortcode')) {
             wp_enqueue_style('swac-request-form-style', SWAC_URL . 'assets/css/request-form.css', [], SWAC_VERSION);
         }
         if (file_exists(SWAC_PATH . 'assets/js/request-form.js')) {
-            wp_enqueue_script('swac-request-form-script', SWAC_URL . 'assets/js/request-form.js', ['swac-delivery-engine'], SWAC_VERSION, [
+            $rf_deps = wp_script_is('swac-delivery-engine', 'registered') ? ['swac-delivery-engine'] : [];
+            wp_enqueue_script('swac-request-form-script', SWAC_URL . 'assets/js/request-form.js', $rf_deps, SWAC_VERSION, [
                 'strategy' => 'defer',
                 'in_footer' => true,
             ]);
@@ -105,6 +106,16 @@ if (!function_exists('swac_request_item_shortcode')) {
                         </label>
                         <input type="text" id="swac-rf-notes" name="swac_rf_notes" placeholder="<?php echo esc_attr__('Preferred brand, urgency, etc.', 'fast-commerce-engine'); ?>">
                     </div>
+
+                    <?php
+                    $privacy_url = function_exists('get_privacy_policy_url') ? (string)get_privacy_policy_url() : '';
+                    ?>
+                    <p class="swac-rf-privacy" style="font-size:11px;line-height:1.45;opacity:0.75;margin:8px 0 10px;text-align:center;">
+                        <?php echo esc_html__('Details are not stored on this website — they open directly in WhatsApp (Meta) so our team can respond.', 'fast-commerce-engine'); ?>
+                        <?php if ($privacy_url !== '') : ?>
+                            <a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener" style="text-decoration:underline;"><?php echo esc_html__('Privacy Policy', 'fast-commerce-engine'); ?></a>.
+                        <?php endif; ?>
+                    </p>
 
                     <button type="submit" id="swac-rf-submit" class="swac-rf-submit">
                         <?php echo esc_html__('Send Request on WhatsApp', 'fast-commerce-engine'); ?>

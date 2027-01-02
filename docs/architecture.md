@@ -74,7 +74,8 @@ Since the server maintains zero cart state, all cart interactions are executed e
 ### 3.1. LocalStorage State Storage
 
 - Cart items are stored under the localStorage key `swac_cart`.
-- Customer address metadata is stored under `swac_customer_details`.
+- Customer address metadata is stored under `swac_customer_details` **only when the customer explicitly opts in** (`saveDefault: false` by default), with a 30-day TTL (`updatedAt`).
+- Both `swac_customer_details` and `swac_last_order` can be erased immediately from the cart drawer via the **"Forget saved address & last order"** button (`clearSavedCustomerData()`).
 - Floating cart trigger bubble (`#swac-cart-bubble`) dynamically listens for storage updates and updates its item
   counter badge.
 
@@ -108,7 +109,7 @@ When the user clicks "Send Order on WhatsApp":
 
 To maximize repeat purchases for bakeries, cloud kitchens, pharmacies, and daily grocery stores:
 
-1. On WhatsApp dispatch, `assets/js/wa_cart.js` automatically snapshots the active cart into `localStorage['swac_last_order']`.
+1. On WhatsApp dispatch, `assets/js/wa_cart.js` automatically snapshots the active cart into `localStorage['swac_last_order']` with a 30-day TTL (`timestamp`).
 2. When the customer returns and the drawer is empty (`cart.length === 0`), a 1-tap "Repeat Last Order" card is displayed showing previous item counts.
 3. Tapping "Refill Cart" restores all items into `swac_cart`, immediately reconciles prices against fresh DOM nodes on the page, recalculates totals, and updates drawer presentation with 0 network calls.
 
@@ -157,7 +158,7 @@ Store owners can designate specific postal codes that permanently receive free d
 
 ### 5.3. Timezone-Aware Cutoff Scheduling
 
-Calculates dispatch estimates using WordPress `wp_timezone()` (Asia/Kolkata default):
+Calculates dispatch estimates using WordPress `wp_timezone()` (falling back to `UTC` if unset):
 
 - **Weekday Morning** (< 12:00 PM): Same-day dispatch.
 - **Weekday Afternoon** (>= 12:00 PM): Next-day dispatch with formatted calendar date stamping `(j M)`.
@@ -193,7 +194,17 @@ Standard WordPress search executes expensive MySQL `LIKE '%...%'` queries across
 3. Multi-layer search ranking:
    - Compact string matching (e.g., `"pan-40"` matches `"pan40"`).
    - Exact title and prefix matching.
-   - Levenshtein edit distance typo tolerance for query tokens $\ge 4$ characters ($\le 2$ character edits).
+   - Levenshtein edit distance typo tolerance for query tokens ≥ 4 characters (≤ 2 character edits).
    - Brand, SKU, and taxonomy token matching.
 4. Floating dropdown UI (`.swac-search-dropdown`) with full keyboard navigation (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`), 1-tap `+ Add` directly to WhatsApp cart, and out-of-stock WhatsApp inquiry buttons.
+
+---
+
+## 8. Privacy Tools & Defensive Security Headers
+
+- **WordPress Personal Data Exporters & Erasers**:
+  - `backend/bill-generator.php` registers `swac-billing` hooks covering `swac_billing_customers` and `swac_bill` posts (reading `_swac_bill_payload` meta first with `post_content` fallback). Matching draft bills are deleted; issued (`publish`) bills are retained with the filterable `swac_billing_retention_message`. The CPT sets `'can_export' => false` to prevent accidental XML dumps.
+  - `core/beacon-log.php` registers `swac-beacon-logs` hooks for exact case-insensitive `customer_name` export/erasure against `{$wpdb->prefix}swac_beacon_logs`.
+- **Pre-Collection Notices**: The cart address form (`assets/js/drawer-ui.js`) and `[swac_request_item]` (`frontend/components/request-item.php`) display concise notices explaining that details open in WhatsApp (Meta), linking to `get_privacy_policy_url()` when configured.
+- **HTTP Security Headers**: `integrations/ssl-security.php` emits `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, and `X-Frame-Options: SAMEORIGIN` on non-local requests (`swac_send_security_headers`, default `true`), plus opt-in `Strict-Transport-Security: max-age=31536000` over HTTPS (`swac_send_hsts_header`, default `false`).
 

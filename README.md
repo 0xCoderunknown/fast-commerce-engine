@@ -1,14 +1,14 @@
 # Fast Commerce Engine
 
-> Stateless WhatsApp Commerce for WooCommerce
+> Zero-session WooCommerce catalog lockdown & client-side WhatsApp checkout
 
 [![License: GPL v2+](https://img.shields.io/badge/License-GPL%20v2%2B-blue.svg)](LICENSE)
 [![WooCommerce: 8.0 - 11.9](https://img.shields.io/badge/WooCommerce-8.0%20--%2011.9-purple.svg)](https://woocommerce.com/)
 [![PHP: 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![HPOS: Declared Compatible](https://img.shields.io/badge/HPOS-Declared%20Compatible-success.svg)](https://woocommerce.com/)
 [![Full-Page Cache: Static Friendly](https://img.shields.io/badge/Full--Page%20Cache-Static%20Friendly-brightgreen.svg)](https://www.litespeedtech.com/)
-[![Zero Server Sessions: Enforced](https://img.shields.io/badge/Sessions-0%20Server%20State-orange.svg)](#1-zero-session-engine--cache-friendly-delivery)
-[![Zero Frontend Cookies: Enforced](https://img.shields.io/badge/Cookies-0%20Frontend%20Cookies-orange.svg)](#1-zero-session-engine--cache-friendly-delivery)
+[![Zero Server Sessions: Enforced](https://img.shields.io/badge/Sessions-0%20Server%20State-orange.svg)](docs/architecture.md#2-the-zero-session-lockdown-solution)
+[![Zero Frontend Cookies: Enforced](https://img.shields.io/badge/Cookies-0%20Frontend%20Cookies-orange.svg)](docs/architecture.md#2-the-zero-session-lockdown-solution)
 
 *The open-source core engine powering [GuwahatiOne Fast Commerce](https://guwahatione.com/systems/fast-commerce/).*
 
@@ -70,7 +70,8 @@ To set proper operational expectations, store owners should note what this plugi
 - **High-Speed Consumer Storefront**: Retail pricing with strike-through MRP savings badges, residential delivery address validation, timezone-aware delivery cutoff timers, and optional loyalty cart rewards.
 - **Static JSON Instant Search**: Generates `wp-content/uploads/swac-search-index.json` on product save/deletion for sub-10ms client-side search with Levenshtein typo tolerance and 1-tap cart additions.
 - **Out-of-Stock WhatsApp Fallback**: Replaces dead "Out of Stock" buttons with an interactive WhatsApp CTA (`.swac-oos-inquiry-btn`) pre-filled with store name, product title, and SKU.
-- **Repeat Last Order (1-Tap Refill)**: Snapshots dispatched carts into `localStorage['swac_last_order']` for 1-tap refill with automatic DOM price reconciliation.
+- **Repeat Last Order (1-Tap Refill)**: Snapshots dispatched carts into `localStorage['swac_last_order']` (30-day TTL) for 1-tap refill with automatic DOM price reconciliation and a **"Forget saved address & last order"** erasure button.
+- **Privacy & Defensive Security Controls**: Opt-in address saving (`saveDefault: false`), 30-day `localStorage` expiry, pre-collection WhatsApp/Meta notices (linking to `get_privacy_policy_url()` when set), WordPress Privacy Tools exporters/erasers for `swac_bill` / `swac_billing_customers` / `swac_beacon_logs`, and filterable HTTP security headers (`Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, opt-in HSTS).
 - **Admin Non-GST Bill Generator**: Built-in `wp-admin` invoice builder (`WooCommerce → Bill Generator`) with private `swac_bill` history and printable A4 PDF output—zero frontend or `WC_Order` overhead.
 - **Private Stealth Shield (`SWAC_PRIVATE_CATALOG`)**: Instant `noindex, nofollow`, `robots.txt` disallows, and sitemap suppression for staging sites.
 - **Optional Modules**: Pharmacy & Clinical (`modules/pharmacy/`), Brand/Category Explore Grids (`modules/explore/`), and Native Schema.org SEO & `/sitemap.xml` (`modules/seo/`).
@@ -243,6 +244,20 @@ add_filter('swac_enforce_ssl_redirects', function (bool $enforce): bool {
 });
 ```
 
+### 5. Security Headers & Billing Retention (`swac_send_security_headers`, `swac_send_hsts_header`, `swac_billing_retention_message`)
+```php
+// Disable plugin-emitted Referrer-Policy / nosniff / SAMEORIGIN if managed by your proxy:
+add_filter('swac_send_security_headers', '__return_false');
+
+// Opt in to Strict-Transport-Security (max-age=31536000) over HTTPS:
+add_filter('swac_send_hsts_header', '__return_true');
+
+// Customize the retention notice returned by the WP Privacy Eraser for issued bills:
+add_filter('swac_billing_retention_message', function (string $msg, string $invoice_no): string {
+    return sprintf('Invoice %s retained under local tax record-keeping law.', $invoice_no);
+}, 10, 2);
+```
+
 ---
 
 ## 📋 Shortcode Suite
@@ -301,7 +316,7 @@ run-tests.cmd
 - `delimiter-safety.test.js`: WhatsApp base URL `?`/`&` parameter concatenation, address line-break injection sanitization, emoji encoding, and 1st-order location reminder / Rx note coexistence.
 - `instant-search.test.js`: Normalization, Levenshtein typo tolerance, brand/SKU matching, and out-of-stock detection.
 - `oos-inquiry.test.js`: Out-of-stock WhatsApp inquiry message and URL serialization.
-- `repeat-order.test.js`: `swac_last_order` snapshot, refill, and corruption handling.
+- `repeat-order.test.js`: `swac_last_order` snapshot, refill, 30-day TTL expiration on `swac_customer_details` / `swac_last_order`, `clearSavedCustomerData()`, and corruption handling.
 - `modular-engines.test.js`: Isolated validation of `delivery-engine.js` and `cart-math.js` without browser DOM dependencies.
 - `runner.js`: PHP token balance, HPOS compatibility, text domain validation, and session/cookie invariant enforcement.
 

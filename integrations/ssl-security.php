@@ -103,4 +103,16 @@ add_action('send_headers', function () {
     }
 
     header('Content-Security-Policy: upgrade-insecure-requests;');
+
+    // Defensive HTTP security headers (filterable for stores with custom header stacks).
+    if (apply_filters('swac_send_security_headers', true)) {
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: SAMEORIGIN');
+    }
+
+    // HSTS is opt-in to avoid locking out third-party stores with HTTP subdomains.
+    if (swac_is_ssl() && apply_filters('swac_send_hsts_header', false)) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
 });

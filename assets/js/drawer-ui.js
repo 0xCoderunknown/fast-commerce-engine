@@ -25,8 +25,21 @@
         landmark: '',
         area: '',
         pincode: '',
-        saveDefault: true
+        saveDefault: false
     };
+
+    function resetAddressDraft() {
+        addressDraft = {
+            name: '',
+            address: '',
+            landmark: '',
+            area: '',
+            pincode: '',
+            saveDefault: false
+        };
+        addressMode = 'edit';
+        addressCollapsed = true;
+    }
 
     let loyaltyChoice = null;
 
@@ -172,7 +185,7 @@
                 landmark: saved.landmark || '',
                 area: saved.area || '',
                 pincode: saved.pincode || '',
-                saveDefault: true
+                saveDefault: false
             };
         } else {
             addressMode = 'edit';
@@ -183,7 +196,7 @@
                 landmark: saved?.landmark || '',
                 area: saved?.area || '',
                 pincode: saved?.pincode || '',
-                saveDefault: true
+                saveDefault: false
             };
         }
     }
@@ -263,6 +276,11 @@
             const lastOrder = (enableRepeat && api && typeof api.getLastOrder === 'function') ? api.getLastOrder() : null;
             const hasRepeat = lastOrder && Array.isArray(lastOrder.items) && lastOrder.items.length > 0;
 
+            const hasSavedCustomer = Boolean(getCustomerDetails());
+            const forgetBtnHtml = (hasRepeat || hasSavedCustomer)
+                ? '<button type="button" id="swac-forget-data-btn" class="swac-forget-data-btn" style="width:100%;margin-top:8px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:transparent;color:#475569;font-weight:600;font-size:11px;cursor:pointer;">Forget saved address &amp; last order</button>'
+                : '';
+
             if (hasRepeat) {
                 const count = lastOrder.items.reduce((acc, it) => acc + (parseInt(it.qty, 10) || 1), 0);
                 body.innerHTML = `
@@ -279,6 +297,7 @@
                             <button type="button" class="swac-repeat-order-btn" id="swac-repeat-order-trigger">
                                 <span>Refill Cart (1-Tap)</span>
                             </button>
+                            ${forgetBtnHtml}
                         </div>
                     </div>
                 `;
@@ -288,8 +307,13 @@
                     }
                 });
             } else {
-                body.innerHTML = '<p class="swac-drawer-empty">Your order list is empty.</p>';
+                body.innerHTML = `<div class="swac-drawer-empty-wrap"><p class="swac-drawer-empty">Your order list is empty.</p>${forgetBtnHtml}</div>`;
             }
+            safeDoc.getElementById('swac-forget-data-btn')?.addEventListener('click', function () {
+                if (api && typeof api.clearSavedCustomerData === 'function') {
+                    api.clearSavedCustomerData();
+                }
+            });
             updateSendButton();
             hideClearConfirm();
             return;
@@ -353,7 +377,7 @@
             landmark: saved?.landmark || '',
             area: saved?.area || '',
             pincode: saved?.pincode || '',
-            saveDefault: true
+            saveDefault: false
         };
 
         if (addressMode === 'preview' && saved && saved.name && saved.address && saved.pincode) {
@@ -373,13 +397,22 @@
                         <div>Postal Code: <strong>${escHtml(saved.pincode)}</strong></div>
                     </div>
                     ${justSaved ? '<div class="swac-address-card-toast">✓ Address saved</div>' : ''}
+                    <div style="margin-top:6px;">
+                        <button type="button" id="swac-forget-data-btn" class="swac-address-btn swac-address-btn--text" style="font-size:11px;opacity:0.8;">Forget saved address &amp; last order</button>
+                    </div>
                 </div>
             `;
 
             safeDoc.getElementById('swac-addr-edit-btn')?.addEventListener('click', () => {
                 addressMode = 'edit';
-                addressDraft = {...saved, saveDefault: true};
+                addressDraft = {...saved, saveDefault: false};
                 renderAddressSection(true);
+            });
+            safeDoc.getElementById('swac-forget-data-btn')?.addEventListener('click', () => {
+                const api = getCartApi();
+                if (api && typeof api.clearSavedCustomerData === 'function') {
+                    api.clearSavedCustomerData();
+                }
             });
             updateSendButton();
             return;
@@ -421,7 +454,11 @@
                                 Save as default delivery address
                             </label>
                         </div>
-                        ${saved && saved.name ? `
+                        <p class="swac-addr-privacy-note" style="font-size:11px;line-height:1.4;opacity:0.75;margin:4px 0 8px;">Orders open in WhatsApp (Meta) to fulfil delivery.${(() => {
+                            const pUrl = (getConfig().privacyUrl || '').trim();
+                            return pUrl ? ` See our <a href="${escHtml(pUrl)}" target="_blank" rel="noopener" style="text-decoration:underline;">Privacy Policy</a>.` : '';
+                        })()}</p>
+                        ${saved && saved.name && saved.address && saved.pincode ? `
                             <div class="swac-addr-actions">
                                 <button type="button" class="swac-address-btn swac-address-btn--secondary" id="swac-addr-cancel-btn">Cancel</button>
                             </div>
@@ -761,7 +798,7 @@
         const addrVal = (addrInput?.value || '').trim();
         const landmarkVal = (landmarkInput?.value || '').trim();
         const areaVal = (areaInput?.value || '').trim();
-        const shouldSave = saveCheck ? saveCheck.checked : true;
+        const shouldSave = saveCheck ? saveCheck.checked : false;
 
         let isValid = true;
         let firstInvalid = null;
@@ -911,6 +948,7 @@
         renderDrawerItems,
         refreshLoyaltySection,
         renderAddressSection,
+        resetAddressDraft,
         validateAddress,
         initAddressState,
         bindDrawerEvents,

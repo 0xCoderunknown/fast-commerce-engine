@@ -63,7 +63,7 @@ add_action('init', static function (): void {
         'has_archive' => false,
         'hierarchical' => false,
         'supports' => ['title'],
-        'can_export' => true,
+        'can_export' => false,
     ]);
 });
 
@@ -749,4 +749,203 @@ add_action('wp_ajax_swac_billing_delete_bill', static function (): void {
         'bills' => swac_billing_list_bills(100),
         'message' => __('Bill deleted.', 'fast-commerce-engine'),
     ]);
+});
+
+// ── WordPress Privacy Tools Integration (Exporter & Eraser) ─────────────────
+
+/**
+ * Read a bill post's JSON payload from meta (canonical) with legacy post_content fallback.
+ *
+ * @param WP_Post $post Bill post object.
+ * @return array<string, mixed>|null
+ */
+function swac_billing_read_post_payload(WP_Post $post): ?array
+{
+    $raw_meta = get_post_meta((int)$post->ID, '_swac_bill_payload', true);
+    $raw_payload = (is_string($raw_meta) && $raw_meta !== '') ? $raw_meta : (string)$post->post_content;
+    $payload = json_decode($raw_payload, true);
+    return is_array($payload) ? $payload : null;
+}
+
+/**
+ * Match a customer identifier (phone digits or exact name) against saved billing records.
+ * Saved billing records store name/phone/address/pincode (no email field).
+ *
+ * @param array<string, mixed> $customer Customer record.
+ * @param string $needle Identifier entered in Tools -> Export/Erase Personal Data.
+ * @return bool
+ */
+function swac_billing_match_identifier(array $customer, string $needle): bool
+{
+    $needle_clean = strtolower(trim($needle));
+    if ($needle_clean === '') {
+        return false;
+    }
+
+    $needle_digits = preg_replace('/\D/', '', $needle_clean) ?? '';
+    $phone_digits = preg_replace('/\D/', '', (string)($customer['phone'] ?? '')) ?? '';
+
+    if (strlen($needle_digits) >= 7 && $phone_digits !== '' && str_contains($phone_digits, $needle_digits)) {
+        return true;
+    }
+
+    $name = strtolower(trim((string)($customer['name'] ?? '')));
+    return $name !== '' && $name === $needle_clean;
+}
+
+add_filter('wp_privacy_personal_data_exporters', static function (array $exporters): array {
+    $exporters['swac-billing'] = [
+        'exporter_friendly_name' => __('Fast Commerce Billing Records', 'fast-commerce-engine'),
+        'callback' => static function (string $identifier, int $page = 1): array {
+            $export_items = [];
+
+            if ($page === 1) {
+                foreach (swac_billing_get_customers() as $c) {
+                    if (!swac_billing_match_identifier($c, $identifier)) {
+                        continue;
+                    }
+                    $export_items[] = [
+                        'group_id' => 'swac-billing-customers',
+                        'group_label' => __('Saved Billing Customers', 'fast-commerce-engine'),
+                        'item_id' => 'swac-customer-' . $c['id'],
+                        'data' => [
+                            ['name' => 'Name', 'value' => $c['name']],
+                            ['name' => 'Phone', 'value' => $c['phone']],
+                            ['name' => 'Address', 'value' => $c['address']],
+                            ['name' => 'Postal Code', 'value' => $c['pincode']],
+                        ],
+                    ];
+                }
+            }
+
+            $posts = get_posts([
+                'post_type' => SWAC_BILLING_POST_TYPE,
+                'post_status' => ['draft', 'publish'],
+                'posts_per_page' => 200,
+                'paged' => max(1, $page),
+                'orderby' => 'ID',
+                'order' => 'ASC',
+                'no_found_rows' => true,
+            ]);
+
+            foreach ($posts as $post) {
+                if (!$post instanceof WP_Post) {
+                    continue;
+                }
+                $payload = swac_billing_read_post_payload($post);
+                if (!is_array($payload) || !is_array($payload['customer'] ?? null)) {
+                    continue;
+                }
+                if (!swac_billing_match_identifier($payload['customer'], $identifier)) {
+                    continue;
+                }
+                $c = $payload['customer'];
+                $export_items[] = [
+                    'group_id' => 'swac-billing-invoices',
+                    'group_label' => __('Bills & Drafts', 'fast-commerce-engine'),
+                    'item_id' => 'swac-bill-' . $post->ID,
+                    'data' => [
+                        ['name' => 'Invoice No', 'value' => (string)($payload['invoiceNo'] ?? '')],
+                        ['name' => 'Status', 'value' => (string)$post->post_status],
+                        ['name' => 'Date', 'value' => (string)($payload['dateIso'] ?? '')],
+                        ['name' => 'Name', 'value' => (string)($c['name'] ?? '')],
+                        ['name' => 'Phone', 'value' => (string)($c['phone'] ?? '')],
+                        ['name' => 'Address', 'value' => (string)($c['address'] ?? '')],
+                        ['name' => 'Postal Code', 'value' => (string)($c['pincode'] ?? '')],
+                        ['name' => 'Grand Total', 'value' => (string)($payload['grand'] ?? '')],
+                    ],
+                ];
+            }
+
+            return [
+                'data' => $export_items,
+                'done' => count($posts) < 200,
+            ];
+        },
+    ];
+    return $exporters;
+});
+
+add_filter('wp_privacy_personal_data_erasers', static function (array $erasers): array {
+    $erasers['swac-billing'] = [
+        'eraser_friendly_name' => __('Fast Commerce Billing Records', 'fast-commerce-engine'),
+        'callback' => static function (string $identifier, int $page = 1): array {
+            $items_removed = false;
+            $items_retained = false;
+            $messages = [];
+
+            if ($page === 1) {
+                $existing = swac_billing_get_customers();
+                $filtered = array_values(array_filter(
+                    $existing,
+                    static fn(array $c): bool => !swac_billing_match_identifier($c, $identifier)
+                ));
+                if (count($filtered) < count($existing)) {
+                    swac_billing_save_customers($filtered);
+                    $items_removed = true;
+                }
+            }
+
+            // Advance offset only across non-deleted rows so deleting drafts never shifts
+            // pagination and skips subsequent bills. Runs in bounded 200-row batches on page 1.
+            $offset = 0;
+            $batch_size = 200;
+            $max_batches = 25;
+            for ($b = 0; $b < $max_batches; $b++) {
+                $posts = get_posts([
+                    'post_type' => SWAC_BILLING_POST_TYPE,
+                    'post_status' => ['draft', 'publish'],
+                    'posts_per_page' => $batch_size,
+                    'offset' => $offset,
+                    'orderby' => 'ID',
+                    'order' => 'ASC',
+                    'no_found_rows' => true,
+                ]);
+
+                if (empty($posts)) {
+                    break;
+                }
+
+                $deleted_in_batch = 0;
+                foreach ($posts as $post) {
+                    if (!$post instanceof WP_Post) {
+                        continue;
+                    }
+                    $payload = swac_billing_read_post_payload($post);
+                    if (!is_array($payload) || !is_array($payload['customer'] ?? null)) {
+                        continue;
+                    }
+                    if (!swac_billing_match_identifier($payload['customer'], $identifier)) {
+                        continue;
+                    }
+                    if ($post->post_status === 'draft') {
+                        wp_delete_post((int)$post->ID, true);
+                        $items_removed = true;
+                        $deleted_in_batch++;
+                    } else {
+                        $items_retained = true;
+                        $invoice_label = (string)($payload['invoiceNo'] ?? ('#' . $post->ID));
+                        $default_msg = sprintf(
+                            __('Issued bill %s retained for statutory tax and record-keeping requirements.', 'fast-commerce-engine'),
+                            $invoice_label
+                        );
+                        $messages[] = (string)apply_filters('swac_billing_retention_message', $default_msg, $invoice_label, $post);
+                    }
+                }
+
+                if (count($posts) < $batch_size) {
+                    break;
+                }
+                $offset += count($posts) - $deleted_in_batch;
+            }
+
+            return [
+                'items_removed' => $items_removed,
+                'items_retained' => $items_retained,
+                'messages' => array_values(array_unique($messages)),
+                'done' => true,
+            ];
+        },
+    ];
+    return $erasers;
 });

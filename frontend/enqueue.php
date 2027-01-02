@@ -37,13 +37,18 @@ add_action('wp_enqueue_scripts', function () {
         'in_footer' => true,
     ]);
 
-    // 4. WhatsApp Cart Engine & Submodules (delivery-engine.js, cart-math.js, order-serializer.js, wa_cart.js, drawer-ui.js)
-    $should_load_cart = (bool) apply_filters('swac_should_load_cart_assets', true);
-    if (!is_admin() && $should_load_cart) {
-        wp_enqueue_script('swac-delivery-engine', SWAC_URL . 'assets/js/delivery-engine.js', [], SWAC_VERSION, [
+    // Always register delivery engine so standalone shortcodes (e.g. [swac_request_item]) can depend on it.
+    if (!is_admin()) {
+        wp_register_script('swac-delivery-engine', SWAC_URL . 'assets/js/delivery-engine.js', [], SWAC_VERSION, [
             'strategy' => 'defer',
             'in_footer' => true,
         ]);
+    }
+
+    // 4. WhatsApp Cart Engine & Submodules (delivery-engine.js, cart-math.js, order-serializer.js, wa_cart.js, drawer-ui.js)
+    $should_load_cart = (bool) apply_filters('swac_should_load_cart_assets', true);
+    if (!is_admin() && $should_load_cart) {
+        wp_enqueue_script('swac-delivery-engine');
         wp_enqueue_script('swac-cart-math', SWAC_URL . 'assets/js/cart-math.js', ['swac-delivery-engine'], SWAC_VERSION, [
             'strategy' => 'defer',
             'in_footer' => true,
@@ -118,6 +123,7 @@ add_action('wp_enqueue_scripts', function () {
             'prescription_note' => $cfg['prescription_note'],
             'location_note_enabled' => isset($cfg['location_note_enabled']) ? (bool)$cfg['location_note_enabled'] : true,
             'location_note' => $cfg['location_note'] ?? '',
+            'privacy_url' => function_exists('get_privacy_policy_url') ? (string)get_privacy_policy_url() : '',
             'max_cart_items' => (int)($cfg['max_cart_items'] ?? 10),
             'max_qty_per_item' => (int)($cfg['max_qty_per_item'] ?? 10),
             'enable_oos_inquiry' => defined('SWAC_ENABLE_OOS_INQUIRY') ? (bool)SWAC_ENABLE_OOS_INQUIRY : true,
